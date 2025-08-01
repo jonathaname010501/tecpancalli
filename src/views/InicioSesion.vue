@@ -1,52 +1,43 @@
 <script setup>
-import Boton from "../components/Boton.vue";
-import Header from "../components/Header.vue";
-import Footer from "../components/Footer.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { useAuthStore } from "@/stores/auth"; // Importamos el store de Pinia
+import { useAuthStore } from "@/stores/auth";
+import Boton from '@/components/Boton.vue'
+import Footer from "@/components/Footer.vue";
 
 const form = ref({
-  username: "",
-  password: "",
+  usuario: "",
+  contrasena: ""
 });
 
 const isLoading = ref(false);
 const errorMessage = ref("");
 const router = useRouter();
-const authStore = useAuthStore(); // Instanciamos el store
+const authStore = useAuthStore();
 
 const submitLogin = async () => {
   isLoading.value = true;
   errorMessage.value = "";
 
   try {
-    await authStore.login({
-      username: form.value.username,
-      password: form.value.password,
-    });
-
-    // Verifica que el usuario esté autenticado antes de redirigir
-    if (authStore.user) {
-      router.push("/"); // Redirige a la página principal
-    } else {
-      throw new Error("Autenticación fallida");
-    }
+    await authStore.login(form.value);
+    router.push("/");
   } catch (error) {
-    console.error("Error en login:", error);
-    errorMessage.value = error.message.includes("401")
-      ? "Usuario o contraseña incorrectos"
-      : error.message || "Error en el servidor";
+    errorMessage.value = error.message || "Error de conexión";
+    console.error("Error completo:", error);
   } finally {
     isLoading.value = false;
   }
 };
 </script>
+
 <template>
-  <Header variante="normal" />
   <div class="min-h-screen flex flex-col">
     <main class="flex-grow flex items-center justify-center p-4">
       <div class="bg-marfil p-6 rounded-lg shadow-md w-full max-w-md">
+      <div class="container p-1 mb-3">
+        <img src="/src//assets//icons/logo-sapci-cdmx-horizontal.svg" class="">
+      </div>
         <h1 class="titulo-1 mb-6 text-guinda-100 text-center">Inicio de sesión</h1>
 
         <form @submit.prevent="submitLogin" class="space-y-4">
@@ -60,11 +51,11 @@ const submitLogin = async () => {
               Usuario
             </label>
             <input
-              v-model="form.username"
+              v-model="form.usuario"
               type="text"
               id="user"
               class="w-full p-2 border border-gris-20 rounded focus:outline-none focus:ring-2 focus:ring-dorado-100"
-              placeholder="Ingresa tu usuario"
+              placeholder="Escribe tu usuario"
               required
               :disabled="isLoading"
             />
@@ -75,11 +66,11 @@ const submitLogin = async () => {
               Contraseña
             </label>
             <input
-              v-model="form.password"
+              v-model="form.contrasena"
               type="password"
               id="pass"
               class="w-full p-2 border border-gris-20 rounded focus:outline-none focus:ring-2 focus:ring-dorado-100"
-              placeholder="Ingresa tu contraseña"
+              placeholder="Escribe tu contraseña"
               required
               :disabled="isLoading"
             />

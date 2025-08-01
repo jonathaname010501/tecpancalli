@@ -54,7 +54,7 @@
         <div>Terminos y condiciones</div>
       </div>
       <div class="mt-2 cuerpo-3">
-        SAPCI/CTGIETyE 2025 <span class="italic">amatl</span> v.0.1.0
+        SAPCI/CTGIETyE 2025 <span class="italic">Casas de Gobierno: Tecpancalli </span> v.0.2.0
       </div>
     </div>
   </footer>

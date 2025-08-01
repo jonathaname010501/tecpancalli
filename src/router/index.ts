@@ -1,38 +1,76 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import type {RouteRecordRaw} from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.js';
 
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    name: 'PaginaPrincipal', // Mejor sin espacios
-    component: () => import('@/views/PaginaPrincipal.vue')
+    name: 'PaginaPrincipal',
+    component: () => import('@/views/PaginaPrincipal.vue'),
+    meta: { requiresAuth: false } // Página accesible sin autenticación
   },
   {
-    path: '/inicio-sesion', // Mejor con guión en lugar de camelCase
-    name: 'InicioSesion', // Nombre único y sin espacios
-    component: () => import('@/views/InicioSesion.vue')
+    path: '/inicio-sesion',
+    name: 'InicioSesion',
+    component: () => import('@/views/InicioSesion.vue'),
+    meta: { requiresAuth: false, hideWhenAuth: true } // Oculta esta ruta si ya está autenticado
   },
   {
-    path: '/auxilio-escolar/llegada', // todo en minúsculas
-    name: 'AuxilioEscolarLlegada', // Nombre único
-    component: () => import('@/views/AuxilioEscolar/Llegada.vue') // Asegurar mayúscula correcta
+    path: '/auxilio-escolar/llegada',
+    name: 'AuxilioEscolarLlegada',
+    component: () => import('@/views/AuxilioEscolar/Llegada.vue'),
+    meta: { requiresAuth: true } // Requiere autenticación
   },
-
   {
-    path: '/auxilio-escolar/termino', // todo en minúsculas
-    name: 'AuxilioEscolarTermino', // Nombre único
-    component: () => import('@/views/AuxilioEscolar/Termino.vue') // Asegurar mayúscula correcta
+    path: '/auxilio-escolar/termino',
+    name: 'AuxilioEscolarTermino',
+    component: () => import('@/views/AuxilioEscolar/Termino.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/boceto',
     name: 'Boceto',
-    component: () => import('@/views/BocetoAgenda.vue')
+    component: () => import('@/views/BocetoAgenda.vue'),
+    meta: { requiresAuth: true }
   },
+  // Ruta para manejar 404
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('@/views/NoEncontrado.vue')
+  }
 ];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
+});
+
+// Guardia de navegación global
+router.beforeEach(async (to, from, next) => {
+  const authStore = useAuthStore();
+  
+  // Verificar si la ruta requiere autenticación
+  if (to.meta.requiresAuth) {
+    if (authStore.token) {
+      // Usuario autenticado, permitir acceso
+      next();
+    } else {
+      // Redirigir a login con el returnTo en la query
+      next({
+        name: 'InicioSesion',
+        query: { returnTo: to.fullPath }
+      });
+    }
+  } 
+  // Redirigir si está autenticado y trata de acceder a login/register
+  else if (to.meta.hideWhenAuth && authStore.token) {
+    next({ name: 'PaginaPrincipal' }); // O a la ruta por defecto para autenticados
+  } 
+  // Permitir acceso a otras rutas públicas
+  else {
+    next();
+  }
 });
 
 export default router;
