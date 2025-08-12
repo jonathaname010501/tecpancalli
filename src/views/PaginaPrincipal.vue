@@ -1,9 +1,9 @@
 <script setup>
 import Header from "../components/Header.vue";
 import Footer from "../components/Footer.vue";
-import Card from "../components/Card.vue";
 import Boton from "../components/Boton.vue";
 import Mapa from "./Mapa.vue";
+
 </script>
 
 <template>
@@ -28,24 +28,8 @@ import Mapa from "./Mapa.vue";
           Nuestros programas sociales
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-[var(--espacio-24)]">
-          <Card>
-            <template #titulo>Programa de Alimentación Escolar</template>
-            <template #descripcion>
-              Apoyo nutricional para estudiantes de educación básica en
-              situación vulnerable.
-            </template>
-            <template #boton>Más información</template>
-          </Card>
-
-          <Card>
-            <template #titulo>Becas Educativas</template>
-            <template #descripcion>
-              Apoyo económico para continuar estudios de nivel medio superior y
-              superior.
-            </template>
-            <template #boton>Convocatorias</template>
-          </Card>
+        <div class="container">
+          <AreasApiladasCarpetas></AreasApiladasCarpetas>
         </div>
       </section>
 

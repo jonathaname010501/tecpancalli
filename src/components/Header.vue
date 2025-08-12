@@ -36,7 +36,7 @@ const handleLogout = async () => {
 };
 </script>
 <template>
-  <header class="py-1 bg-marfil text-gris-100 px-6">
+  <header class="py-1 bg-dorado text-gris-100 px-6">
     <!-- Versión normal del header (con menú) -->
     <div v-if="variant === 'normal'" class="container mx-auto">
       <div class="grid grid-cols-4 gap-4">
