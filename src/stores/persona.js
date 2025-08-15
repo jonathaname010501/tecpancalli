@@ -1,68 +1,60 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
 import api from "@/services/api/axios";
-import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
 
 export const useUserStore = defineStore("user", {
   state: () => ({
-    // Datos personales
+    id_usuario: null,
     id_persona: null,
     nombre: "",
     pap: "",
     sap: "",
     casa: "",
     telefono: "",
-    role: "", // Ej: 'usuario_basico', 'coordinador', 'admin'
-    nivel: 1, // Nivel jerárquico (opcional)
-    customPermissions: [], // Permisos adicionales (ej: ['programaB:view'])
-
-    // Estado de carga/error
+    role: "",
     loading: false,
-    error: null,
+    error: null
   }),
 
   actions: {
-    // Llenar datos del usuario después del login
-    async fetchUserData() {
+  async fetchUserData() {
+    try {
       this.loading = true;
-      try {
-        const authStore = useAuthStore(); // Asume que tienes un authStore
-        const response = await api.get("/api/user/profile", {
-          headers: { Authorization: `Bearer ${authStore.token}` },
-        });
-
-        const {
-          id_persona,
-          nombre,
-          pap,
-          sap,
-          casa,
-          telefono,
-          role,
-          nivel,
-          customPermissions,
-        } = response.data;
-        this.$patch({
-          id_persona,
-          nombre: nombre,
-          pap,
-          sap,
-          casa,
-          telefono,
-          role,
-          nivel,
-          customPermissions,
-        });
-      } catch (error) {
-        this.error = error.response?.data?.message || "Error al cargar datos";
-      } finally {
-        this.loading = false;
+      const authStore = useAuthStore();
+      
+      if (!authStore.token) {
+        throw new Error("No hay token");
       }
-    },
-  },
 
-  getters: {
-    // Ejemplo: Verificar si es administrador
-    isAdmin: (state) => state.role === "admin",
+      const response = await api.get("/user/profile", {
+        headers: { 
+          Authorization: `Bearer ${authStore.token}` 
+        }
+      });
+
+      // Actualiza el estado DIRECTAMENTE con la respuesta
+      this.id_usuario = response.data.id_usuario;
+      this.id_persona = response.data.id_persona;
+      this.nombre = response.data.nombre;
+      this.pap = response.data.pap;
+      this.sap = response.data.sap;
+      this.casa = response.data.casa;
+      this.telefono = response.data.telefono;
+      
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.loading = false;
+    }
   },
+    
+    handleError(error) {
+      this.error = error.message;
+      console.error("Error:", error);
+      
+      if (error.response?.status === 401) {
+        useAuthStore().logout();
+      }
+    }
+  }
 });

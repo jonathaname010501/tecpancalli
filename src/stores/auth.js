@@ -10,10 +10,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   const login = async ({ usuario, cve }) => {
     try {
-      const { data } = await api.post('auth/login', {
-        usuario,
-        cve
-      });
+      console.log("Intentando login...");
+    const { data } = await api.post('auth/login', { usuario, cve });
+    console.log("Respuesta recibida:", data);
 
       if (!data.token || !data.user) {
         throw new Error('Credenciales incorrectas');
@@ -42,6 +41,8 @@ export const useAuthStore = defineStore('auth', () => {
   };
 
   const checkAuth = () => !!token.value;
+  
 
   return { token, user, login, logout, checkAuth };
 });
+
