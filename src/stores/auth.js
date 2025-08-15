@@ -4,35 +4,31 @@ import api from '@/services/api/axios';
 import { useRouter } from 'vue-router';
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(localStorage.getItem('token') || null);
+  const token = ref(localStorage.getItem('token'));
   const user = ref(JSON.parse(localStorage.getItem('user') || 'null'));
   const router = useRouter();
 
-  const login = async (credentials) => {
+  const login = async ({ usuario, cve }) => {
     try {
-      const response = await api.post('/auth.php', {
-        usuario: credentials.usuario,
-        cve: credentials.contrasena
+      const { data } = await api.post('auth/login', {
+        usuario,
+        cve
       });
 
-      if (response.data.success) {
-        token.value = response.data.token;
-        user.value = {
-          id: response.data.user_id,
-          username: credentials.usuario
-        };
-        
-        localStorage.setItem('token', response.data.token);
-        localStorage.setItem('user', JSON.stringify(user.value));
-        
-        // Redirigir a la ruta solicitada o a la página principal
-        const returnTo = router.currentRoute.value.query.returnTo || '/';
-        router.push(returnTo);
-        
-        return true;
+      if (!data.token || !data.user) {
+        throw new Error('Credenciales incorrectas');
       }
+
+      token.value = data.token;
+      user.value = data.user;
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      
+      await router.push(router.currentRoute.value.query.returnTo || '/');
+      return true;
     } catch (error) {
-      console.error("Auth error:", error.response?.data || error.message);
+      console.error("Error:", error.response?.data?.error || error.message);
+      logout();
       throw error;
     }
   };
@@ -40,14 +36,12 @@ export const useAuthStore = defineStore('auth', () => {
   const logout = () => {
     token.value = null;
     user.value = null;
-    localStorage.clear();
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     router.push('/inicio-sesion');
   };
 
-  // Verificar autenticación al inicializar
-  const checkAuth = () => {
-    return !!token.value;
-  };
+  const checkAuth = () => !!token.value;
 
   return { token, user, login, logout, checkAuth };
 });

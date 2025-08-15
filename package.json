@@ -16,8 +16,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@centrogeomx/sisdai-css": "^1.9.0",
-    "@centrogeomx/sisdai-graficas": "^6.7.1",
     "@tailwindcss/vite": "^4.1.11",
     "@vee-validate/rules": "^4.15.1",
     "@vuelidate/core": "^2.0.3",

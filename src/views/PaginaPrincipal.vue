@@ -28,9 +28,6 @@ import Mapa from "./Mapa.vue";
           Nuestros programas sociales
         </h2>
 
-        <div class="container">
-          <AreasApiladasCarpetas></AreasApiladasCarpetas>
-        </div>
       </section>
 
       <!-- CTA Principal -->
@@ -61,17 +58,6 @@ import Mapa from "./Mapa.vue";
       </div>
       </div>
 
-      <!-- Mapa interactivo -->
-      <section class="mb-8 py-5">
-        <p
-          class="text-center titulo-2 text-dorado-100 mb-3"
-        >
-          Colonias de la Ciudad de México
-      </p>
-        <Mapa
-          class="rounded-[var(--border-radio-4)] border border-gris-20 shadow-md"
-        />
-      </section>
     </main>
   </div>
   <Footer class="mt-auto" />

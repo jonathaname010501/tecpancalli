@@ -1,13 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.js';
+//@ts-ignore
+import { useAuthStore } from '@/stores/auth';
 
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'PaginaPrincipal',
     component: () => import('@/views/PaginaPrincipal.vue'),
-    meta: { requiresAuth: false } // Página accesible sin autenticación
+    meta: { requiresAuth: true } // Página accesible sin autenticación
   },
   {
     path: '/inicio-sesion',
@@ -28,9 +29,9 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true }
   },
   {
-    path: '/boceto',
-    name: 'Boceto',
-    component: () => import('@/views/BocetoAgenda.vue'),
+    path: '/perfil',
+    name: 'Perfil',
+    component: () => import('@/views/Perfil.vue'),
     meta: { requiresAuth: true }
   },
   // Ruta para manejar 404

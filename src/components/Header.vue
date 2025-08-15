@@ -77,7 +77,7 @@ const handleLogout = async () => {
                 <!-- Cabecera del menú móvil (logo + botón cerrar) -->
                 <div class="p-4 flex justify-between items-center border-b border-gris-30">
                   <img
-                    src="@/assets/icons/logo-sapci-cdmx-horizontal.svg"
+                    src="../assets/icons/logo-sapci-casasdegobierno.svg"
                     alt="CDMX"
                     class="h-8"
                   />
@@ -146,7 +146,7 @@ const handleLogout = async () => {
         <!-- Logo central -->
         <div class="col-span-2 flex items-center justify-center">
           <img
-            src="@/assets/icons/logo-sapci-cdmx-horizontal.svg"
+            src="@/assets/icons/logo-sapci-casasdegobierno.svg"
             alt="CDMX"
             class="mx-auto w-100"
           />

@@ -5,7 +5,6 @@ import router from './router'
 import { createPinia } from 'pinia';
 import { configure, defineRule } from 'vee-validate'
 import { required } from '@vee-validate/rules'
-import SisdaiGraficas from '@centrogeomx/sisdai-graficas'
 
 const app = createApp(App)
 const pinia = createPinia();
@@ -18,5 +17,4 @@ configure({
 defineRule('required', required)
 app.use(router)
 app.use(pinia)
-app.use(SisdaiGraficas)
 app.mount('#app')
