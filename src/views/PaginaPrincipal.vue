@@ -36,6 +36,7 @@ onMounted(async () => {
   if (authStore.checkAuth()) {
     await userStore.fetchUserData();
     await userStore.fetchModules();
+    await userStore.fetchSchoolData();
   }
   actualizarHora();
   cargando.value = false;
@@ -54,6 +55,7 @@ const puedeVerFueraDeHorario = computed(
 <template>
   <Header variante="normal" />
   <main class="min-h-screen">
+    {{ userStore }}
     <section class="text-center mx-auto py-5">
       <h1 class="titulo-1 text-guinda-100 mb-5">
         {{ saludo }} {{ userStore.nombre || "Usuario" }}
@@ -123,7 +125,6 @@ const puedeVerFueraDeHorario = computed(
         </div>
       </section>
     </section>
-
     <!-- Opcional: Muestra un loader mientras carga -->
     <div v-else class="flex justify-center py-10">
       <p>Cargando programas...</p>

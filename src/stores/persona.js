@@ -71,6 +71,30 @@ export const useUserStore = defineStore("user", {
         this.loading = false;
       }
     },
+    
+    async fetchSchoolData() {
+      try {
+        this.loading = true;
+        const authStore = useAuthStore();
+
+        if (!authStore.token) {
+          throw new Error("No hay token");
+        }
+
+        const response = await api.get("/user/school", {
+          headers: {
+            Authorization: `Bearer ${authStore.token}`,
+          },
+        });
+
+        this.id_escuela = response.data.id_escuela;
+        this.nombre_escuela = response.data.nombre_escuela;
+      } catch (error) {
+        this.handleError(error);
+      } finally {
+        this.loading = false;
+      }
+    },
 
     handleError(error) {
       this.error = error.message;
