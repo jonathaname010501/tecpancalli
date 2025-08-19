@@ -47,7 +47,7 @@ const showIconsOnly = computed(() => deviceStore.deviceType === 'tablet');
 </script>
 
 <template>
-  <header class="py-1 bg-dorado text-gris-100 px-6 sticky top-0 z-40 shadow-md">
+  <header class="py-1 bg-marfil text-gris-100 px-6 sticky top-0 z-40 shadow-md">
     <!-- Versión normal del header -->
     <div v-if="variant === 'normal'" class="container mx-auto">
       <div class="flex justify-between items-center">
@@ -131,7 +131,7 @@ const showIconsOnly = computed(() => deviceStore.deviceType === 'tablet');
           ></div>
           
           <!-- Panel lateral -->
-          <div class="relative z-10 bg-white w-4/5 max-w-sm shadow-2xl flex flex-col">
+          <div class="relative z-10 bg-marfil w-4/5 max-w-sm shadow-2xl flex flex-col">
             <div class="p-4 flex justify-between items-center border-b-3 border-dorado-100 bg-dorado">
               <img
                 src="../assets/icons/logo-sapci-casasdegobierno.svg"

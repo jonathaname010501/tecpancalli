@@ -20,17 +20,18 @@ const options = [
 
 // Datos del formulario
 const formData = ref({
-  gestionesUrbanas: null, // 'true' o 'false'
-  incidencias: null, // 'true' o 'false'
-  gestiones: [], // Array de gestiones
-  incidentes: [], // Array de incidencias
-  comunicacion: [], // Array de personas con las que se comunicó
-  ubicacion: null, // Datos de geolocalización
-  horaTermino: "", // Hora de salida
+  gestionesUrbanas: null,
+  incidencias: null,
+  gestiones: [],
+  incidentes: [],
+  comunicacion: [],
+  ubicacion: null,
+  horaTermino: "",
 });
 
 // Manejo de coordenadas
 const handleCoords = (coords) => {
+  console.log('📍 Coordenadas recibidas:', coords);
   formData.value.ubicacion = coords;
 };
 
@@ -58,6 +59,26 @@ const toggleComunicacion = (value) => {
   } else {
     formData.value.comunicacion.splice(index, 1);
   }
+};
+
+// ✅ Función para manejar el clic en "Confirmar"
+const confirmar = () => {
+  // 1. Validación básica
+  if (!formData.value.horaTermino) {
+    alert("Por favor selecciona la hora de salida.");
+    return;
+  }
+
+  if (!formData.value.ubicacion) {
+    alert("No se pudo obtener tu ubicación. Inténtalo de nuevo.");
+    return;
+  }
+
+  // 2. Aquí iría el envío a la API
+  console.log("✅ Registro confirmado:", formData.value);
+
+  // 3. Ejemplo: mostrar mensaje o navegar
+  alert("Registro de salida confirmado.");
 };
 </script>
 

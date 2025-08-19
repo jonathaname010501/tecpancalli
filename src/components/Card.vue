@@ -1,47 +1,113 @@
+<!-- ProgramaCard.vue -->
 <script setup>
-import Boton from "./Boton.vue";
+import { computed } from 'vue'
+
+const props = defineProps({
+  // Ruta para el RouterLink
+  to: {
+    type: [String, Object],
+    required: true
+  },
+  // Imagen de fondo opcional
+  imagenFondo: {
+    type: String,
+    default: ''
+  },
+  // Título y descripción como alternativa a slots (opcional)
+  titulo: {
+    type: String,
+    default: ''
+  },
+  descripcion: {
+    type: String,
+    default: ''
+  },
+  // Nueva prop: disabled
+  disabled: {
+    type: Boolean,
+    default: false
+  }
+})
+
+// Calcular la ruta final: si está deshabilitado, no navega
+const linkTo = computed(() => (props.disabled ? null : props.to))
+
+// Clase condicional para estado deshabilitado
+const cardClasses = computed(() => ({
+  'opacity-60 cursor-not-allowed pointer-events-none': props.disabled,
+  'hover:transform hover:translate-y-[-2px] hover:shadow-lg': !props.disabled
+}))
 </script>
 
 <template>
-  <div class="card bg-marfil text-gris-100 rounded-[var(--border-radio-4)] shadow-md w-full p-[var(--espacio-16)] mx-auto border border-gris-20">
-    <div class="text-center text-[var(--titulo-2-size)] leading-[var(--titulo-2-leading)] mb-[var(--espacio-16)] card-header font-[var(--font-titulo)]">
-      <slot name="titulo">Título del Programa Social</slot>
+  <!-- Usa `:to` condicional y `custom` si necesitas más control -->
+  <RouterLink
+    v-slot="{ navigate }"
+    :to="linkTo"
+    custom
+  >
+    <div
+      :class="[
+        'block rounded-md card bg-guinda-100 text-gris-10 shadow-md w-full p-12 mx-auto border border-gris-20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gris-100/50',
+        cardClasses
+      ]"
+      :style="
+        imagenFondo
+          ? {
+              backgroundImage: `url(${imagenFondo})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+              opacity: 0.9
+            }
+          : {}
+      "
+      @click="disabled ? null : navigate()"
+      role="link"
+      :tabindex="disabled ? -1 : 0"
+    >
+      <!-- Overlay oscuro si hay imagen de fondo -->
+      <div
+        v-if="imagenFondo"
+        class="absolute inset-0 bg-black/30"
+      ></div>
+
+      <div class="relative z-10">
+        <!-- Título -->
+        <div
+          class="text-center titulo-1 leading-[var(--titulo-2-leading)] mb-[var(--espacio-16)] font-[var(--font-titulo)] text-white"
+        >
+          <slot name="titulo">
+            {{ titulo || "Título del Programa Social" }}
+          </slot>
+        </div>
+
+        <!-- Descripción -->
+        <div
+          class="text-center mb-[var(--espacio-24)] subtitulo-1 leading-[var(--cuerpo-2-leading)] font-[var(--font-contenido)] text-white"
+        >
+          <slot name="descripcion">
+            {{ descripcion || "Breve descripción de un programa social para los participantes." }}
+          </slot>
+        </div>
+      </div>
     </div>
-    <div class="text-center mb-[var(--espacio-24)] text-[var(--cuerpo-2-size)] leading-[var(--cuerpo-2-leading)] font-[var(--font-contenido)]">
-      <slot name="descripcion">Breve descripción de un programa social para los participantes.</slot>
-    </div>
-    <div class="flex justify-center">
-      <Boton 
-        variante="primario" 
-        tamano="mediano"
-        class="w-full md:w-auto"
-      >
-        <slot name="boton">Click aquí</slot>
-      </Boton>
-    </div>
-  </div>
+  </RouterLink>
 </template>
 
-<style>
+<style scoped>
 .card {
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
 }
 
-.card:hover {
+/* Evitar hover cuando está deshabilitado */
+.card:not(.opacity-60):hover {
   transform: translateY(-2px);
   box-shadow: var(--sombra-x) calc(var(--sombra-y) + 2px) var(--sombra-blur) var(--sombra-color);
 }
 
-.card-header {
-  height: 6em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-/* Efecto de hover en el botón dentro de la card */
-.card:hover .btn--primario:not(.btn--deshabilitado) {
-  background-color: var(--color-guinda-100);
-  transform: scale(1.02);
-}
 </style>

@@ -222,6 +222,7 @@ onUnmounted(() => {
   width: 100%;
   height: 300px;
   position: relative;
+  z-index: 9;
 }
 
 .mini-map {

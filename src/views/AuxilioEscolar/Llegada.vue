@@ -5,10 +5,22 @@ import Boton from "@/components/Boton.vue";
 import GeoLocalizacion from "@/components/GeoLocalizacion.vue";
 import { Field } from 'vee-validate';
 
+// ✅ Define la función que maneja las coordenadas
+const handleCoords = (coords) => {
+  console.log('Ubicación actualizada:', coords);
+  // Guarda las coords si las necesitas
+  // ejemplo: userLocation.value = coords;
+};
+
 const options = [
   { label: 'Sí', value: 'yes' },
   { label: 'No', value: 'no' }
 ];
+
+const confirmar = () => {
+  // Lógica de confirmación
+  console.log('Registro confirmado');
+};
 </script>
 
 <template>
@@ -17,16 +29,12 @@ const options = [
     
     <main class="flex-grow container mx-auto px-4 max-w-2xl py-8">
       <div class="text-center mb-8 md:mb-12">
-        <h1 class="titulo-1 text-guinda-100 mb-4">
-          Llegada
-        </h1>
+        <h1 class="titulo-1 text-guinda-100 mb-4">Llegada</h1>
         <p class="cuerpo-2 text-gris-80">Por favor registra tu llegada.</p>
       </div>
 
       <div class="bg-marfil border-radio-4 sombra p-6 mb-8">
-        <h2 class="titulo-2 text-gris-100 mb-6">
-          ¿Tu escuela tuvo clases?
-        </h2>
+        <h2 class="titulo-2 text-gris-100 mb-6">¿Tu escuela tuvo clases?</h2>
         
         <div class="space-y-4 mb-8">
           <Field
@@ -51,8 +59,9 @@ const options = [
         </div>
 
         <div class="bg-marfil border-radio-4 sombra p-6 mb-8">
-        <h2 class="subtitulo-1 text-gris-100 mb-6">Ubicación Actual</h2>
-        <GeoLocalizacion @coords-updated="handleCoords" />
+          <h2 class="subtitulo-1 text-gris-100 mb-6">Ubicación Actual</h2>
+          <!-- ✅ Ahora handleCoords está definido -->
+          <GeoLocalizacion @coords-updated="handleCoords" />
         </div>
         
         <div class="text-center mt-8">
