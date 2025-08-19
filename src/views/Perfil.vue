@@ -8,16 +8,12 @@ import { onMounted } from "vue";
 const authStore = useAuthStore();
 const userStore = useUserStore();
 
-console.log("Token en Perfil:", authStore.token);
-
 onMounted(async () => {
   if (authStore.checkAuth()) {
     await userStore.fetchUserData();
-    console.log(userStore.nombre);
+    await userStore.fetchModules();
   }
 });
-
-console.log(userStore.id_persona);
 
 </script>
 
@@ -30,12 +26,32 @@ console.log(userStore.id_persona);
     >
       <!-- Título principal -->
       <h1 class="text-center titulo-1 mb-[var(--espacio-24)] text-guinda-100">
-        ¡Bienvenido a tu perfil!
+        ¡Bienvenido a tu perfil {{ userStore.nombre }}!
       </h1>
-      <div>
-        <h1> {{ userStore }}</h1>
-        <!-- Más datos del usuario -->
+      <div class="m-3 card gap-5 sombra">
+        <div class="rounded-t mx-auto bg-gris-10 text-marfil p-5">
+          <div class="grid grid-cols-2">
+            <div class="bg-white w-70 rounded h-[95%]"></div>
+            <div>
+              <img
+                src="../assets//icons/logo-cdmx-vertical.svg"
+                alt="Logotipo de la CDMX vertical"
+                class="w-80"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="mx-auto bg-guinda-100 text-marfil p-5 text-center">
+          <h1 class="titulo-1">{{ userStore.nombre }} <br> {{ userStore.pap }} {{ userStore.sap }}</h1>
+        </div>
+        <div class="mx-auto bg-dorado-100 text-marfil p-5 text-center">
+          <h2 class="titulo-2">{{ userStore.casa? userStore.casa : "Ciudad de México"  }}</h2>
+        </div>
+        <div class="rounded-b mx-auto bg-gris-10 text-marfil p-5 text-center">
+          <h3 class="titulo-2">{{ userStore.telefono? userStore.telefono : "S/N" }}</h3>
+        </div>
       </div>
+      {{ userStore }}
     </main>
   </div>
   <Footer class="mt-auto" />

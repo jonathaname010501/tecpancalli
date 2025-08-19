@@ -13,48 +13,72 @@ export const useUserStore = defineStore("user", {
     telefono: "",
     role: "",
     loading: false,
-    error: null
+    error: null,
   }),
 
   actions: {
-  async fetchUserData() {
-    try {
-      this.loading = true;
-      const authStore = useAuthStore();
-      
-      if (!authStore.token) {
-        throw new Error("No hay token");
-      }
+    async fetchUserData() {
+      try {
+        this.loading = true;
+        const authStore = useAuthStore();
 
-      const response = await api.get("/user/profile", {
-        headers: { 
-          Authorization: `Bearer ${authStore.token}` 
+        if (!authStore.token) {
+          throw new Error("No hay token");
         }
-      });
 
-      // Actualiza el estado DIRECTAMENTE con la respuesta
-      this.id_usuario = response.data.id_usuario;
-      this.id_persona = response.data.id_persona;
-      this.nombre = response.data.nombre;
-      this.pap = response.data.pap;
-      this.sap = response.data.sap;
-      this.casa = response.data.casa;
-      this.telefono = response.data.telefono;
-      
-    } catch (error) {
-      this.handleError(error);
-    } finally {
-      this.loading = false;
-    }
-  },
-    
+        const response = await api.get("/user/profile", {
+          headers: {
+            Authorization: `Bearer ${authStore.token}`,
+          },
+        });
+
+        // Actualiza el estado DIRECTAMENTE con la respuesta
+        this.id_usuario = response.data.id_usuario;
+        this.id_persona = response.data.id_persona;
+        this.nombre = response.data.nombre;
+        this.pap = response.data.pap;
+        this.sap = response.data.sap;
+        this.casa = response.data.casa;
+        this.telefono = response.data.telefono;
+      } catch (error) {
+        this.handleError(error);
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async fetchModules() {
+      try {
+        this.loading = true;
+        const authStore = useAuthStore();
+
+        if (!authStore.token) {
+          throw new Error("No hay token");
+        }
+
+        const response = await api.get("/user/modules", {
+          headers: {
+            Authorization: `Bearer ${authStore.token}`,
+          },
+        });
+
+        this.id_permiso = response.data.id_permiso;
+        this.forms = response.data.forms;
+        this.vist = response.data.vist;
+      } catch (error) {
+        this.handleError(error);
+      } finally {
+        this.loading = false;
+      }
+    },
+
     handleError(error) {
       this.error = error.message;
       console.error("Error:", error);
-      
+
       if (error.response?.status === 401) {
         useAuthStore().logout();
       }
-    }
-  }
+    },
+  },
 });

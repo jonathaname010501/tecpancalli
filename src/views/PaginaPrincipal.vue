@@ -1,8 +1,22 @@
 <script setup>
-import Header from "../components/Header.vue";
-import Footer from "../components/Footer.vue";
-import Boton from "../components/Boton.vue";
-import Mapa from "./Mapa.vue";
+import Header from "@/components/Header.vue";
+import Footer from "@/components/Footer.vue";
+import Boton from "@/components/Boton.vue"
+import { useUserStore } from "@/stores/persona";
+import { useAuthStore } from "@/stores/auth";
+import { onMounted } from "vue";
+
+const authStore = useAuthStore();
+const userStore = useUserStore();
+
+console.log("Token en Perfil:", authStore.token);
+
+onMounted(async () => {
+  if (authStore.checkAuth()) {
+    await userStore.fetchUserData();
+    
+  }
+});
 
 </script>
 

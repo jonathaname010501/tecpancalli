@@ -8,19 +8,19 @@ const routes: Array<RouteRecordRaw> = [
     path: '/',
     name: 'PaginaPrincipal',
     component: () => import('@/views/PaginaPrincipal.vue'),
-    meta: { requiresAuth: true } // Página accesible sin autenticación
+    meta: { requiresAuth: true }
   },
   {
     path: '/inicio-sesion',
     name: 'InicioSesion',
     component: () => import('@/views/InicioSesion.vue'),
-    meta: { requiresAuth: false, hideWhenAuth: true } // Oculta esta ruta si ya está autenticado
+    meta: { requiresAuth: false, hideWhenAuth: true }
   },
   {
     path: '/auxilio-escolar/llegada',
     name: 'AuxilioEscolarLlegada',
     component: () => import('@/views/AuxilioEscolar/Llegada.vue'),
-    meta: { requiresAuth: true } // Requiere autenticación
+    meta: { requiresAuth: true }
   },
   {
     path: '/auxilio-escolar/termino',

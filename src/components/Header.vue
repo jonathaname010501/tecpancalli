@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useDeviceStore } from '@/stores/vistaDispositivo'; // Importar store de dispositivo
 
 defineProps({
   variant: {
@@ -13,13 +14,19 @@ defineProps({
 
 const router = useRouter();
 const authStore = useAuthStore();
+const deviceStore = useDeviceStore();
 const isMenuOpen = ref(false);
+
+// Iconos para cada item del menú
 const menuItems = ref([
-  { name: 'Inicio', path: '/' },
-  { name: 'Recursos', path: '/recursos' },
-  { name: 'Reportes', path: '/reportes' },
-  { name: 'Perfil', path: '/perfil' }
+  { name: 'Inicio', path: '/', icon: 'M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z' },
+  { name: 'Recursos', path: '/recursos', icon: 'M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zm-2 4a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z' },
+  { name: 'Reportes', path: '/reportes', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+  { name: 'Perfil', path: '/perfil', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
 ]);
+
+// Icono para cerrar sesión
+const logoutIcon = 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1';
 
 const toggleMenu = () => {
   isMenuOpen.value = !isMenuOpen.value;
@@ -34,207 +41,159 @@ const handleLogout = async () => {
     console.error('Error al cerrar sesión:', error);
   }
 };
+
+// Computed para mostrar solo iconos en tablet
+const showIconsOnly = computed(() => deviceStore.deviceType === 'tablet');
 </script>
+
 <template>
-  <header class="py-1 bg-dorado text-gris-100 px-6">
-    <!-- Versión normal del header (con menú) -->
+  <header class="py-1 bg-dorado text-gris-100 px-6 sticky top-0 z-40 shadow-md">
+    <!-- Versión normal del header -->
     <div v-if="variant === 'normal'" class="container mx-auto">
-      <div class="grid grid-cols-4 gap-4">
-        <!-- Menú Hamburguesa - Ocupa columna 1 -->
-        <div class="flex items-center justify-start md:hidden">
-          <!-- Botón hamburguesa -->
+      <div class="flex justify-between items-center">
+        <!-- Menú Hamburguesa (solo mobile) -->
+        <div class="md:hidden">
           <button 
             @click="toggleMenu"
-            class="p-2 focus:outline-none group"
+            class="p-2 rounded-lg hover:bg-guinda-100 transition-colors"
             aria-label="Menú"
           >
             <div class="w-6 flex flex-col space-y-1.5">
-              <span class="h-0.5 w-full bg-gris-100 transition-all duration-300 group-hover:bg-guinda-100"
+              <span class="h-0.5 w-full bg-gris-100 transition-transform"
                 :class="{'transform rotate-45 translate-y-2': isMenuOpen}"></span>
-              <span class="h-0.5 w-full bg-gris-100 transition-all duration-300 group-hover:bg-guinda-100"
+              <span class="h-0.5 w-full bg-gris-100 transition-opacity"
                 :class="{'opacity-0': isMenuOpen}"></span>
-              <span class="h-0.5 w-full bg-gris-100 transition-all duration-300 group-hover:bg-guinda-100"
+              <span class="h-0.5 w-full bg-gris-100 transition-transform"
                 :class="{'transform -rotate-45 -translate-y-2': isMenuOpen}"></span>
             </div>
           </button>
-
-          <!-- Overlay oscuro detrás del menú -->
-          <transition name="fade">
-            <div 
-              v-if="isMenuOpen"
-              @click="toggleMenu"
-              class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-            ></div>
-          </transition>
-
-          <!-- Menú Desplegable con animación -->
-          <transition name="slide">
-            <div 
-              v-if="isMenuOpen"
-              class="fixed inset-y-0 left-0 z-50 bg-marfil w-4/5 max-w-sm shadow-2xl"
-            >
-              <div class="h-full flex flex-col">
-                <!-- Cabecera del menú móvil (logo + botón cerrar) -->
-                <div class="p-4 flex justify-between items-center border-b border-gris-30">
-                  <img
-                    src="../assets/icons/logo-sapci-casasdegobierno.svg"
-                    alt="CDMX"
-                    class="h-8"
-                  />
-                  <button 
-                    @click="toggleMenu"
-                    class="text-gris-100 text-2xl transition-all duration-200 hover:text-[var(--guinda-100)] hover:scale-110"
-                  >
-                    ✕
-                  </button>
-                </div>
-                
-                <!-- Lista de opciones del menú -->
-                <nav class="flex-1 p-4 overflow-y-auto">
-                  <ul class="space-y-2">
-                    <li v-for="(item, index) in menuItems" :key="item.name">
-                      <transition
-                        appear
-                        :css="false"
-                        @before-enter="(el) => {
-                          el.style.opacity = 0;
-                          el.style.transform = 'translateX(-20px)';
-                          el.style.transitionDelay = `${index * 0.1}s`;
-                        }"
-                        @enter="(el) => {
-                          el.style.opacity = 1;
-                          el.style.transform = 'translateX(0)';
-                        }"
-                      >
-                        <router-link
-                          :to="item.path"
-                          @click="toggleMenu"
-                          class="subtitulo-1 text-gris-100 block py-3 px-4 rounded-lg transition-all duration-300
-                                 hover:bg-guinda-100 hover:text-white hover:pl-6"
-                        >
-                          {{ item.name }}
-                        </router-link>
-                      </transition>
-                    </li>
-                  </ul>
-                </nav>
-                
-                <!-- Pie del menú móvil (logo + botón cerrar sesión) -->
-                <div class="p-4 border-t border-gris-30 flex flex-col gap-4">
-                  <img
-                    src="@/assets/icons/Glifo.svg"
-                    alt="CDMX"
-                    class="w-8 mx-auto transition-all duration-200 hover:scale-110 hover:filter hover:brightness-90"
-                  />
-                  <!-- Botón de cierre de sesión (mobile) -->
-                  <button
-                    @click="handleLogout"
-                    class="flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-guinda-100 text-white
-                           hover:bg-guinda-80 transition-colors duration-200"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                    Cerrar sesión
-                  </button>
-                </div>
-              </div>
-            </div>
-          </transition>
         </div>
 
-        <!-- Logo central -->
-        <div class="col-span-2 flex items-center justify-center">
+        <!-- Logo -->
+        <div class="flex justify-center flex-1 md:flex-none md:justify-start">
           <img
             src="@/assets/icons/logo-sapci-casasdegobierno.svg"
             alt="CDMX"
-            class="mx-auto w-100"
+            class="w-100 max-h-12 object-contain"
           />
         </div>
         
-        <!-- Menú desktop (oculto en mobile) -->
-        <div class="hidden md:flex justify-around items-center">
+        <!-- Menú desktop/tablet -->
+        <div class="hidden md:flex items-center space-x-1">
           <router-link
             v-for="item in menuItems"
             :key="item.name"
             :to="item.path"
-            class="subtitulo-1 text-gris-100 px-3 py-1 rounded-lg transition-colors duration-200
-                   hover:bg-guinda-100 hover:text-white"
+            class="flex items-center gap-1.5 subtitulo-1 text-gris-100 px-3 py-2 rounded-lg hover:bg-guinda-100 hover:text-white transition-colors group"
+            :title="showIconsOnly ? item.name : ''"
           >
-            {{ item.name }}
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              class="h-5 w-5 flex-shrink-0"
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="item.icon" />
+            </svg>
+            <span :class="{'sr-only': showIconsOnly, 'lg:not-sr-only': !showIconsOnly}">
+              {{ item.name }}
+            </span>
           </router-link>
           
-          <!-- Botón de cierre de sesión (desktop) -->
           <button
             @click="handleLogout"
-            class="flex items-center gap-1 subtitulo-1 text-gris-100 px-3 py-1 rounded-lg transition-colors duration-200
-                   hover:bg-guinda-100 hover:text-white"
-            title="Cerrar sesión"
+            class="flex items-center gap-1.5 subtitulo-1 text-gris-100 px-3 py-2 rounded-lg hover:bg-guinda-100 hover:text-white transition-colors"
+            :title="showIconsOnly ? 'Cerrar sesión' : ''"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="logoutIcon" />
             </svg>
-            <span class="hidden lg:inline">Salir</span>
+            <span :class="{'sr-only': showIconsOnly, 'lg:not-sr-only': !showIconsOnly}">Salir</span>
           </button>
         </div>
-        
-        <!-- Glifo solo en mobile -->
-        <div class="md:hidden flex justify-end">
-          <img
-            src="@/assets/icons/Glifo.svg"
-            alt="CDMX"
-            class="w-10 transition-all duration-200 hover:filter hover:brightness-90"
-          />
-        </div>
       </div>
+
+      <!-- Menú móvil -->
+      <Transition
+        enter-active-class="transition duration-300"
+        enter-from-class="transform -translate-x-full"
+        enter-to-class="transform translate-x-0"
+        leave-active-class="transition duration-300"
+        leave-from-class="transform translate-x-0"
+        leave-to-class="transform -translate-x-full"
+      >
+        <div v-if="isMenuOpen" class="fixed inset-0 z-50 flex">
+          <!-- Backdrop -->
+          <div 
+            class="absolute inset-0 bg-black/50"
+            @click="toggleMenu"
+          ></div>
+          
+          <!-- Panel lateral -->
+          <div class="relative z-10 bg-white w-4/5 max-w-sm shadow-2xl flex flex-col">
+            <div class="p-4 flex justify-between items-center border-b-3 border-dorado-100 bg-dorado">
+              <img
+                src="../assets/icons/logo-sapci-casasdegobierno.svg"
+                alt="CDMX"
+                class="h-10"
+              />
+              <button 
+                @click="toggleMenu"
+                class="text-gris-100 text-2xl hover:text-guinda-100 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <nav class="flex-1 p-4 bg-white">
+              <ul class="space-y-3">
+                <li v-for="item in menuItems" :key="item.name">
+                  <router-link
+                    :to="item.path"
+                    @click="toggleMenu"
+                    class="flex items-center gap-4 titulo-2 text-gris-100 py-3 px-4 rounded-lg hover:bg-dorado-50 transition-colors"
+                  >
+                    <svg 
+                      xmlns="http://www.w3.org/2000/svg" 
+                      class="h-5 w-5 text-guinda-100"
+                      fill="none" 
+                      viewBox="0 0 24 24" 
+                      stroke="currentColor"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="item.icon" />
+                    </svg>
+                    {{ item.name }}
+                  </router-link>
+                </li>
+              </ul>
+            </nav>
+            
+            <div class="p-4 bg-white border-t border-gray-100">
+              <button
+                @click="handleLogout"
+                class="flex justify-center items-center gap-3 py-3 px-4 rounded-lg bg-guinda-100 text-white subtitulo-1 w-full hover:bg-guinda-200 transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="logoutIcon" />
+                </svg>
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
     </div>
     
-    <!-- Versión simplificada del header (solo título) -->
+    <!-- Versión simplificada (solo título) -->
     <div v-if="variant === 'titulo'" class="container mx-auto">
-      <div class="col-span-2 flex items-center justify-center">
+      <div class="flex justify-center py-2">
         <img
           src="@/assets/icons/logo-sapci-cdmx-horizontal.svg"
           alt="CDMX"
-          class="mx-auto max-w-full md:w-100"
+          class="max-w-full md:w-100 max-h-10"
         />
       </div>
     </div>
   </header>
 </template>
-
-<style scoped>
-/* Animación para el overlay de fondo */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-/* Animación para el menú deslizante */
-.slide-enter-active {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.slide-leave-active {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.slide-enter-from,
-.slide-leave-to {
-  transform: translateX(-100%);
-}
-
-/* Efecto hover para el glifo */
-.hover\:brightness-90:hover {
-  filter: brightness(90%);
-}
-
-/* Estilos adicionales para el botón de logout */
-.hover\:bg-guinda-80:hover {
-  background-color: var(--guinda-80);
-}
-</style>
