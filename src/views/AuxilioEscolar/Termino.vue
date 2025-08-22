@@ -1,85 +1,148 @@
 <script setup>
-import { ref } from "vue";
+import { onMounted } from "vue";
+import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 import GeoLocalizacion from "@/components/GeoLocalizacion.vue";
 import { Field } from "vee-validate";
-import incidencias from "@/assets/data/incidencias.json";
 import gestiones from "@/assets/data/gestiones.json";
-import personas from "@/assets/data/personas.json";
+import incidencias from "@/assets/data/incidencias.json";
+import comunicaciones from "@/assets/data/comunicaciones.json";
 import Repeater from "@/components/Repeater.vue";
 import VueTimepicker from "vue3-timepicker";
 import "vue3-timepicker/dist/VueTimepicker.css";
 
-// Opciones para los radio buttons
+import { useLlegadaStore } from "@/stores/auxEsc";
+import { useUserStore } from "@/stores/persona";
+import { useAuthStore } from "@/stores/auth";
+
+const router = useRouter();
+const llegadaStore = useLlegadaStore();
+const userStore = useUserStore();
+const authStore = useAuthStore();
+
+// Opciones para radio buttons
 const options = [
   { label: "Sí", value: "true" },
   { label: "No", value: "false" },
 ];
 
-// Datos del formulario
-const formData = ref({
-  gestionesUrbanas: null,
-  incidencias: null,
-  gestiones: [],
-  incidentes: [],
-  comunicacion: [],
-  ubicacion: null,
-  horaTermino: "",
-});
-
 // Manejo de coordenadas
 const handleCoords = (coords) => {
-  console.log('📍 Coordenadas recibidas:', coords);
-  formData.value.ubicacion = coords;
+  console.log("📍 Coordenadas recibidas:", coords);
+  llegadaStore.formDataTermino.ubicacion = coords;
 };
 
-// Actualizar selección de gestiones urbanas
 const updateGestionesSelection = (value) => {
-  formData.value.gestionesUrbanas = value;
-  if (value === "false") {
-    formData.value.gestiones = [];
+  llegadaStore.formDataTermino.gestionesUrbanas = value; // true/false
+  if (!value) {
+    llegadaStore.formDataTermino.gestiones = [];
   }
 };
 
-// Actualizar selección de incidencias
 const updateIncidenciasSelection = (value) => {
-  formData.value.incidencias = value;
-  if (value === "false") {
-    formData.value.incidentes = [];
+  llegadaStore.formDataTermino.incidencias = value; // true/false
+  if (!value) {
+    llegadaStore.formDataTermino.incidentes = [];
   }
 };
 
-// Actualizar comunicación con personas
+// ✅ Actualizar comunicación con personas (convertir a número)
 const toggleComunicacion = (value) => {
-  const index = formData.value.comunicacion.indexOf(value);
+  const comunicacion = llegadaStore.formDataTermino.comunicacion;
+  const numValue = Number(value); // ✅ Convertir string a número
+
+  const index = comunicacion.indexOf(numValue);
   if (index === -1) {
-    formData.value.comunicacion.push(value);
+    comunicacion.push(numValue);
   } else {
-    formData.value.comunicacion.splice(index, 1);
+    comunicacion.splice(index, 1);
   }
 };
 
-// ✅ Función para manejar el clic en "Confirmar"
-const confirmar = () => {
-  // 1. Validación básica
-  if (!formData.value.horaTermino) {
-    alert("Por favor selecciona la hora de salida.");
-    return;
+// Confirmar registro de término
+const confirmar = async () => {
+  try {
+    const formData = llegadaStore.formDataTermino;
+    const hora = formData.horaTermino;
+    const horaValor = typeof hora === "string" ? hora : hora?.data?.displayTime;
+
+    if (!horaValor || !horaValor.trim()) {
+      alert("Por favor selecciona la hora de salida.");
+      return;
+    }
+
+    if (!formData.ubicacion) {
+      alert("No se pudo obtener tu ubicación. Inténtalo de nuevo.");
+      return;
+    }
+
+    if (formData.gestionesUrbanas === null) {
+      alert("Por favor indica si hubo gestiones urbanas.");
+      return;
+    }
+
+    if (formData.incidencias === null) {
+      alert("Por favor indica si hubo incidencias.");
+      return;
+    }
+
+    await llegadaStore.registrarTermino();
+
+    alert("✅ Registro de término exitoso");
+    router.push("/");
+  } catch (error) {
+    console.error("Error al registrar término:", error);
+    alert(error.message || "No se pudo registrar el término. Intenta de nuevo.");
   }
-
-  if (!formData.value.ubicacion) {
-    alert("No se pudo obtener tu ubicación. Inténtalo de nuevo.");
-    return;
-  }
-
-  // 2. Aquí iría el envío a la API
-  console.log("✅ Registro confirmado:", formData.value);
-
-  // 3. Ejemplo: mostrar mensaje o navegar
-  alert("Registro de salida confirmado.");
 };
+
+// Verificar estado al montar
+onMounted(async () => {
+  try {
+    // Asegurar datos del usuario
+    if (!userStore.id_escuela) {
+      await userStore.fetchSchoolData();
+      console.log("✅ id_escuela cargado:", userStore.id_escuela);
+    }
+
+    const id_persona = authStore.persona?.id_persona;
+    const id_escuela = userStore.id_escuela;
+
+    if (!id_persona) {
+      throw new Error("No se encontró id_persona en authStore");
+    }
+
+    if (!id_escuela) {
+      alert("No tienes escuela asignada.");
+      return router.push("/");
+    }
+
+    // Verificar estado
+    await llegadaStore.verificarEstadoAsistencia();
+
+    // Validaciones
+    if (!llegadaStore.registroLlegadaHoy) {
+      alert("Primero debes registrar tu llegada.");
+      return router.push("/");
+    }
+
+    if (!llegadaStore.tuvoClases) {
+      alert("No hubo clases, no puedes registrar término.");
+      return router.push("/");
+    }
+
+    if (llegadaStore.registroTerminoHoy) {
+      alert("Ya has registrado tu término para hoy.");
+      return router.push("/");
+    }
+  } catch (err) {
+    console.error("Error al verificar estado:", err);
+    alert("Error al verificar estado. Intenta de nuevo.");
+    router.push("/");
+  }
+});
 </script>
 
 <template>
@@ -103,17 +166,17 @@ const confirmar = () => {
             Formato 24 horas, intervalos de 10 minutos.
           </p>
           <VueTimepicker
-            v-model="formData.horaTermino"
+            v-model="llegadaStore.formDataTermino.horaTermino"
             format="HH:mm"
             minute-interval="10"
-            @change="(val) => (formData.horaTermino = val)"
           />
         </div>
+
         <!-- Gestiones urbanas -->
         <div class="space-y-4 mb-8">
           <p class="h2 titulo-2 text-gris-100">Gestiones urbanas</p>
           <p class="cuerpo-2 text-gris-80">
-            Algo sobre el folio SUAC. Todavia no sabemos.
+            Algo sobre el folio SUAC. Todavía no sabemos.
           </p>
           <Field
             v-for="option in options"
@@ -124,9 +187,7 @@ const confirmar = () => {
             v-slot="{ field }"
             @change="updateGestionesSelection(option.value)"
           >
-            <div
-              class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
-            >
+            <div class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors">
               <label class="flex items-center espacio-8 cursor-pointer">
                 <input
                   v-bind="field"
@@ -139,10 +200,10 @@ const confirmar = () => {
           </Field>
 
           <Repeater
-            v-if="formData.gestionesUrbanas === 'true'"
+            v-if="llegadaStore.formDataTermino.gestionesUrbanas === 'true'"
             :options="gestiones"
             :allow-duplicates="true"
-            v-model="formData.gestiones"
+            v-model="llegadaStore.formDataTermino.gestiones"
           />
         </div>
 
@@ -152,7 +213,6 @@ const confirmar = () => {
           <p class="cuerpo-2 text-gris-80">
             Situaciones que ocurrieron durante tu jornada.
           </p>
-
           <Field
             v-for="option in options"
             :key="option.value"
@@ -162,9 +222,7 @@ const confirmar = () => {
             v-slot="{ field }"
             @change="updateIncidenciasSelection(option.value)"
           >
-            <div
-              class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
-            >
+            <div class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors">
               <label class="flex items-center espacio-8 cursor-pointer">
                 <input
                   v-bind="field"
@@ -177,10 +235,10 @@ const confirmar = () => {
           </Field>
 
           <Repeater
-            v-if="formData.incidencias === 'true'"
+            v-if="llegadaStore.formDataTermino.incidencias === 'true'"
             :options="incidencias"
             :allow-duplicates="false"
-            v-model="formData.incidentes"
+            v-model="llegadaStore.formDataTermino.incidentes"
           />
         </div>
 
@@ -190,10 +248,9 @@ const confirmar = () => {
           <p class="cuerpo-2 text-gris-80">
             Personas con las que mantuviste comunicación durante tu jornada.
           </p>
-
           <div class="space-y-2">
             <div
-              v-for="(label, value) in personas"
+              v-for="(label, value) in comunicaciones"
               :key="value"
               class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
             >
@@ -201,7 +258,7 @@ const confirmar = () => {
                 <input
                   type="checkbox"
                   :value="value"
-                  :checked="formData.comunicacion.includes(value)"
+                  :checked="llegadaStore.formDataTermino.comunicacion.includes(Number(value))"
                   @change="toggleComunicacion(value)"
                   class="form-checkbox h-5 w-5 text-guinda-100 rounded focus:ring-guinda-100 border-2"
                 />
@@ -218,14 +275,16 @@ const confirmar = () => {
         </div>
 
         <div class="text-center mt-8">
-          <Boton variante="primario" tamano="grande" @click="confirmar">
-            Confirmar Registro
+          <Boton
+            variante="primario"
+            tamano="grande"
+            @click="confirmar"
+            :loading="llegadaStore.loading"
+          >
+            {{ llegadaStore.loading ? 'Registrando...' : 'Confirmar Registro' }}
           </Boton>
         </div>
       </div>
-
-      <!-- Solo para debug -->
-      <pre class="text-black">{{ formData }}</pre>
     </main>
 
     <Footer />

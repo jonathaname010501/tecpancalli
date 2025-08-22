@@ -14,7 +14,6 @@ onMounted(async () => {
     await userStore.fetchModules();
   }
 });
-
 </script>
 
 <template>
@@ -26,7 +25,7 @@ onMounted(async () => {
     >
       <!-- Título principal -->
       <h1 class="text-center titulo-1 mb-[var(--espacio-24)] text-guinda-100">
-        ¡Bienvenido a tu perfil {{ userStore.nombre }}!
+        ¡Bienvenido a tu perfil!
       </h1>
       <div class="m-3 card gap-5 sombra">
         <div class="rounded-t mx-auto bg-gris-10 text-marfil p-5">
@@ -42,13 +41,29 @@ onMounted(async () => {
           </div>
         </div>
         <div class="mx-auto bg-guinda-100 text-marfil p-5 text-center">
-          <h1 class="titulo-1">{{ userStore.nombre }} <br> {{ userStore.pap }} {{ userStore.sap }}</h1>
+          <h1 class="titulo-1">
+            {{ userStore.nombre }} <br />
+            {{ userStore.pap }} {{ userStore.sap }}
+          </h1>
         </div>
         <div class="mx-auto bg-dorado-100 text-marfil p-5 text-center">
-          <h2 class="titulo-2">{{ userStore.casa? userStore.casa : "Ciudad de México"  }}</h2>
+          <h2 class="titulo-2">
+            {{ userStore.casa ? userStore.casa : "CIUDAD DE MÉXICO" }}
+          </h2>
         </div>
-        <div class="rounded-b mx-auto bg-gris-10 text-marfil p-5 text-center">
-          <h3 class="titulo-2">{{ userStore.telefono? userStore.telefono : "S/N" }}</h3>
+        <div
+          class="rounded-b mx-auto bg-gris-10 text-guinda-100 p-5 text-center"
+        >
+          <h3 class="titulo-2">
+            {{ userStore.telefono ? userStore.telefono : "S/N" }}
+          </h3>
+        </div>
+        <div
+          v-if="userStore.nombre_escuela"
+          class="rounded-b mx-auto bg-guinda-100 text-gris-10 p-5 text-center"
+        >
+          <h2 class="cuerpo-2">ESCUELA ASIGNADA:</h2>
+          <h3 class="titulo-2">{{ userStore.nombre_escuela }}</h3>
         </div>
       </div>
       {{ userStore }}

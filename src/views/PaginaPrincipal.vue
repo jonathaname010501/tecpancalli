@@ -43,7 +43,7 @@ onMounted(async () => {
 });
 
 const puedeVerForms = computed(() => (userStore.forms ? true : false));
-const puedeVerVistas = computed(() => (userStore.vist ? true : false));
+const puedeVerVistas = computed(() => (userStore.vist.value ? true : false));
 
 const puedeVerLlegada = computed(() => userStore.forms?.includes(1) ?? false);
 const puedeVerTermino = computed(() => userStore.forms?.includes(2) ?? false);
@@ -100,7 +100,7 @@ const puedeVerFueraDeHorario = computed(
           </div>
         </div>
       </section>
-      <section v-if="puedeVerVistas">
+      <section v-if="puedeVerVistas === true">
         <h2 class="titulo-2 mx-auto text-dorado-100 text-center">
           Tableros de Reportes
         </h2>
@@ -115,11 +115,6 @@ const puedeVerFueraDeHorario = computed(
               to="/AuxilioEscolar/Historial"
               titulo="Historial"
               descripcion="Listado histórico de reportes de Axilio Escolar."
-            />
-            <ProgramaCard
-              to="/AuxilioEscolar/Extraordinario"
-              titulo="Reporte Extraórdinario"
-              descripcion="Reporte de término fuera de horario."
             />
           </div>
         </div>
