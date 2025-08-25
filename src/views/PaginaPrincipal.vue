@@ -42,8 +42,8 @@ onMounted(async () => {
   cargando.value = false;
 });
 
-const puedeVerForms = computed(() => (userStore.forms ? true : false));
-const puedeVerVistas = computed(() => (userStore.vist.value ? true : false));
+const puedeVerForms = computed(() => userStore.forms?.length > 0);
+const puedeVerVistas = computed(() => userStore.vist?.length > 0);
 
 const puedeVerLlegada = computed(() => userStore.forms?.includes(1) ?? false);
 const puedeVerTermino = computed(() => userStore.forms?.includes(2) ?? false);
@@ -55,7 +55,7 @@ const puedeVerFueraDeHorario = computed(
 <template>
   <Header variante="normal" />
   <main class="min-h-screen">
-    {{ userStore }}
+    
     <section class="text-center mx-auto py-5">
       <h1 class="titulo-1 text-guinda-100 mb-5">
         {{ saludo }} {{ userStore.nombre || "Usuario" }}
@@ -92,7 +92,7 @@ const puedeVerFueraDeHorario = computed(
 
             <ProgramaCard
               v-if="puedeVerFueraDeHorario"
-              to="/AuxilioEscolar/FueraDeHorario"
+              to="/auxilio-escolar/fueradehorario"
               :imagen-fondo="portada1"
               titulo="Reporte Fuera de Horario"
               descripcion="Reporta incidencias fuera de tu jornada."
@@ -107,12 +107,12 @@ const puedeVerFueraDeHorario = computed(
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <ProgramaCard
-              to="/AuxilioEscolar/Semaforo"
+              to="/auxilio-escolar/semaforo"
               titulo="Semáforo"
               descripcion="Reporte al momento de Auxilio Escolar."
             />
             <ProgramaCard
-              to="/AuxilioEscolar/Historial"
+              to="/auxilio-escolar/historial"
               titulo="Historial"
               descripcion="Listado histórico de reportes de Axilio Escolar."
             />

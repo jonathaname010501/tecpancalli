@@ -29,6 +29,25 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/auxilio-escolar/fueradehorario',
+    name: 'AuxilioFueraDeHorario',
+    component: () => import('@/views/AuxilioEscolar/FueraDeHorario.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/auxilio-escolar/semaforo',
+    name: 'AuxilioSemaforo',
+    component: () => import('@/views/AuxilioEscolar/Semaforo.vue'),
+    meta: { requiresAuth: true }
+  },
+
+  {
+    path: '/auxilio-escolar/historial',
+    name: 'AuxilioHistorial',
+    component: () => import('@/views/AuxilioEscolar/Historial.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/perfil',
     name: 'Perfil',
     component: () => import('@/views/Perfil.vue'),

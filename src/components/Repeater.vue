@@ -50,8 +50,8 @@ watch(items, (newItems) => {
         v-if="items.length > 1" 
         @click="items.splice(index, 1)"
         tipo="button"
-        variante="terciario" 
-        tamano="pequeno"
+        variante="peligro" 
+        tamano="mediano"
         class="mt-2"
       >
         Eliminar
@@ -61,7 +61,7 @@ watch(items, (newItems) => {
     <Boton 
       @click="items.push({ tipo: '', descripcion: '' })"
       tipo="button"
-      variante="secundario" 
+      variante="exito" 
       tamano="mediano"
       :deshabilitado="!allowDuplicates && items.length >= Object.keys(options).length"
     >

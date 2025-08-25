@@ -158,7 +158,7 @@ onMounted(async () => {
       <div class="bg-marfil border-radio-4 sombra p-6 mb-8">
         <!-- Hora de salida -->
         <div class="space-y-4 mb-8">
-          <p class="h2 titulo-2 text-gris-100">Hora de salida</p>
+          <p class="h2 titulo-2 text-guinda-100">Hora de salida</p>
           <p class="cuerpo-2 text-gris-80">
             Registra la hora en la que terminaste tu jornada.
           </p>
@@ -174,9 +174,9 @@ onMounted(async () => {
 
         <!-- Gestiones urbanas -->
         <div class="space-y-4 mb-8">
-          <p class="h2 titulo-2 text-gris-100">Gestiones urbanas</p>
+          <p class="h2 titulo-2 text-guinda-100">Gestiones urbanas</p>
           <p class="cuerpo-2 text-gris-80">
-            Algo sobre el folio SUAC. Todavía no sabemos.
+            Recuerda capturar correctamente el folio SUAC.
           </p>
           <Field
             v-for="option in options"
@@ -209,7 +209,7 @@ onMounted(async () => {
 
         <!-- Incidencias -->
         <div class="space-y-4 mb-8">
-          <p class="h2 titulo-2 text-gris-100">Incidencias</p>
+          <p class="h2 titulo-2 text-guinda-100">Incidencias</p>
           <p class="cuerpo-2 text-gris-80">
             Situaciones que ocurrieron durante tu jornada.
           </p>
@@ -244,9 +244,9 @@ onMounted(async () => {
 
         <!-- Comunicación con la comunidad -->
         <div class="space-y-4 mb-8">
-          <p class="h2 titulo-2 text-gris-100">Comunicación con la comunidad</p>
+          <p class="h2 titulo-2 text-guinda-100">Comunicación con la comunidad</p>
           <p class="cuerpo-2 text-gris-80">
-            Personas con las que mantuviste comunicación durante tu jornada.
+            Selecciona a las personas con las que mantuviste comunicación durante tu jornada.
           </p>
           <div class="space-y-2">
             <div

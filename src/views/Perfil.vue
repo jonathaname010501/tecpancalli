@@ -66,7 +66,6 @@ onMounted(async () => {
           <h3 class="titulo-2">{{ userStore.nombre_escuela }}</h3>
         </div>
       </div>
-      {{ userStore }}
     </main>
   </div>
   <Footer class="mt-auto" />
