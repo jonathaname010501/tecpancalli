@@ -21,9 +21,7 @@
 
     const login = async ({ usuario, cve }) => {
       try {
-        console.log("Intentando login...");
         const { data } = await api.post("auth/login", { usuario, cve });
-        console.log("Respuesta recibida:", data);
 
         if (!data.token || !data.user || !data.persona) {
           throw new Error("Datos incompletos en la respuesta");

@@ -4,11 +4,9 @@ import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
-import { Field } from "vee-validate";
 import gestiones from "@/assets/data/gestiones.json";
 import incidencias from "@/assets/data/incidencias.json";
 import Repeater from "@/components/Repeater.vue";
-
 import { useLlegadaStore } from "@/stores/auxEsc";
 import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
@@ -24,21 +22,7 @@ const options = [
   { label: "No", value: "false" },
 ];
 
-const updateGestionesSelection = (value) => {
-  llegadaStore.formDataTermino.gestionesUrbanas = value; // true/false
-  if (!value) {
-    llegadaStore.formDataTermino.gestiones = [];
-  }
-};
-
-const updateIncidenciasSelection = (value) => {
-  llegadaStore.formDataTermino.incidencias = value; // true/false
-  if (!value) {
-    llegadaStore.formDataTermino.incidentes = [];
-  }
-};
-
-// Confirmar registro de término
+// Confirmar registro
 const confirmar = async () => {
   try {
     const formData = llegadaStore.formDataTermino;
@@ -55,38 +39,35 @@ const confirmar = async () => {
 
     await llegadaStore.registrarFueraDeHorario();
 
-    alert("✅ Registro de término exitoso");
+    alert("✅ Reporte fuera de horario registrado");
     router.push("/");
   } catch (error) {
-    console.error("Error al registrar término:", error);
-    alert(error.message || "No se pudo registrar el término. Intenta de nuevo.");
+    console.error("Error al registrar:", error);
+    alert(error.message || "Error al registrar el reporte.");
   }
 };
 
 // Verificar estado al montar
 onMounted(async () => {
   try {
-    // Asegurar datos del usuario
     if (!userStore.id_escuela) {
       await userStore.fetchSchoolData();
-      console.log("✅ id_escuela cargado:", userStore.id_escuela);
     }
 
     const id_persona = authStore.persona?.id_persona;
     const id_escuela = userStore.id_escuela;
 
     if (!id_persona) {
-      throw new Error("No se encontró id_persona en authStore");
+      throw new Error("No se encontró id_persona");
     }
 
     if (!id_escuela) {
       alert("No tienes escuela asignada.");
       return router.push("/");
     }
-
   } catch (err) {
-    console.error("Error al verificar estado:", err);
-    alert("Error al verificar estado. Intenta de nuevo.");
+    console.error("Error:", err);
+    alert("Error al cargar datos.");
     router.push("/");
   }
 });
@@ -99,8 +80,12 @@ onMounted(async () => {
     <main class="flex-grow container mx-auto px-4 max-w-2xl py-8">
       <div class="text-center mb-8 md:mb-12">
         <h1 class="titulo-1 text-guinda-100 mb-4">Fuera de Horario</h1>
-        <p class="cuerpo-2 text-gris-80 mb-5">Registra Gestiones Urbanas o Incidencias que ocurrieron fuera de tu jornada.</p>
-        <p class="cuerpo-2 text-rojo-100">Recuerda que este reporte no sustituye tus actividades.</p>
+        <p class="cuerpo-2 text-gris-80 mb-5">
+          Registra Gestiones Urbanas o Incidencias que ocurrieron fuera de tu jornada.
+        </p>
+        <p class="cuerpo-2 text-rojo-100">
+          Recuerda que este reporte no sustituye tus actividades.
+        </p>
       </div>
 
       <div class="bg-marfil border-radio-4 sombra p-6 mb-8">
@@ -110,70 +95,59 @@ onMounted(async () => {
           <p class="cuerpo-2 text-gris-80">
             Recuerda capturar correctamente el folio SUAC que hayas generado.
           </p>
-          <Field
+          <div
             v-for="option in options"
             :key="option.value"
-            name="gestionesUrbanas"
-            type="radio"
-            :value="option.value"
-            v-slot="{ field }"
-            @change="updateGestionesSelection(option.value)"
+            class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
           >
-            <div class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors">
-              <label class="flex items-center espacio-8 cursor-pointer">
-                <input
-                  v-bind="field"
-                  type="radio"
-                  class="form-radio h-5 w-5 text-guinda-100 focus:ring-guinda-100 border-2"
-                />
-                <span class="cuerpo-2 text-gris-100">{{ option.label }}</span>
-              </label>
-            </div>
-          </Field>
-
-          <Repeater
-            v-if="llegadaStore.formDataTermino.gestionesUrbanas === 'true'"
-            :options="gestiones"
-            :allow-duplicates="true"
-            v-model="llegadaStore.formDataTermino.gestiones"
-          />
+            <label class="flex items-center espacio-8 cursor-pointer">
+              <input
+                type="radio"
+                v-model="llegadaStore.formDataTermino.gestionesUrbanas"
+                :value="option.value"
+                class="form-radio h-5 w-5 text-guinda-100 focus:ring-guinda-100 border-2"
+              />
+              <span class="cuerpo-2 text-gris-100">{{ option.label }}</span>
+            </label>
+          </div>
         </div>
 
+        <Repeater
+          v-if="llegadaStore.formDataTermino.gestionesUrbanas === 'true'"
+          :options="gestiones"
+          :allow-duplicates="true"
+          v-model="llegadaStore.formDataTermino.gestiones"
+        />
+
         <!-- Incidencias -->
-        <div class="space-y-4 mb-8">
+        <div class="space-y-4 mb-8 mt-5">
           <p class="h2 titulo-2 text-guinda-100">Incidencias</p>
           <p class="cuerpo-2 text-gris-80">
             Incidencias que ocurrieron fuera de tu jornada.
           </p>
-          <Field
+          <div
             v-for="option in options"
             :key="option.value"
-            name="incidencias"
-            type="radio"
-            :value="option.value"
-            v-slot="{ field }"
-            @change="updateIncidenciasSelection(option.value)"
+            class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
           >
-            <div class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors">
-              <label class="flex items-center espacio-8 cursor-pointer">
-                <input
-                  v-bind="field"
-                  type="radio"
-                  class="form-radio h-5 w-5 text-guinda-100 focus:ring-guinda-100 border-2"
-                />
-                <span class="cuerpo-2 text-gris-100">{{ option.label }}</span>
-              </label>
-            </div>
-          </Field>
-
-          <Repeater
-            v-if="llegadaStore.formDataTermino.incidencias === 'true'"
-            :options="incidencias"
-            :allow-duplicates="false"
-            v-model="llegadaStore.formDataTermino.incidentes"
-          />
+            <label class="flex items-center espacio-8 cursor-pointer">
+              <input
+                type="radio"
+                v-model="llegadaStore.formDataTermino.incidencias"
+                :value="option.value"
+                class="form-radio h-5 w-5 text-guinda-100 focus:ring-guinda-100 border-2"
+              />
+              <span class="cuerpo-2 text-gris-100">{{ option.label }}</span>
+            </label>
+          </div>
         </div>
 
+        <Repeater
+          v-if="llegadaStore.formDataTermino.incidencias === 'true'"
+          :options="incidencias"
+          :allow-duplicates="false"
+          v-model="llegadaStore.formDataTermino.incidentes"
+        />
 
         <div class="text-center mt-8">
           <Boton

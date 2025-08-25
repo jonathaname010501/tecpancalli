@@ -5,9 +5,9 @@ import router from './router'
 import { createPinia } from 'pinia';
 import { configure, defineRule } from 'vee-validate'
 import { required } from '@vee-validate/rules'
-
-const app = createApp(App)
 const pinia = createPinia();
+const app = createApp(App)
+
 
 configure({
   validateOnInput: true, // Valida al escribir
@@ -15,6 +15,6 @@ configure({
 })
 
 defineRule('required', required)
-app.use(router)
 app.use(pinia)
+app.use(router)
 app.mount('#app')

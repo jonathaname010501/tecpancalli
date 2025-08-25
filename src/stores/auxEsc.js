@@ -183,55 +183,62 @@ export const useLlegadaStore = defineStore("attendance", () => {
 
   // Registrar fuera de horario
   const registrarFueraDeHorario = async () => {
-    try {
-      loading.value = true;
-      error.value = null;
+  try {
+    loading.value = true;
+    error.value = null;
 
-      const id_persona = authStore.persona?.id_persona;
-      let id_escuela = userStore.id_escuela;
+    const id_persona = authStore.persona?.id_persona;
+    let id_escuela = userStore.id_escuela;
 
-      if (!id_escuela) {
-        await userStore.fetchSchoolData();
-        id_escuela = userStore.id_escuela;
-      }
-
-      if (!id_persona || !id_escuela) {
-        throw new Error("Faltan id_persona o id_escuela");
-      }
-
-      if (data.gestionesUrbanas === null) {
-        throw new Error("Indica si hubo gestiones urbanas");
-      }
-
-      if (data.incidencias === null) {
-        throw new Error("Indica si hubo incidencias");
-      }
-
-      const payload = {
-        id_persona,
-        id_escuela,
-        tiene_gestiones_urbanas: data.gestionesUrbanas === "true",
-        tiene_incidencias: data.incidencias === "true",
-        gestiones: data.gestionesUrbanas === "true" ? data.gestiones : [],
-        incidentes: data.incidencias === "true" ? data.incidentes : [],
-      };
-
-      await api.post("/auxesc/fueradehorario", payload, {
-        headers: {
-          Authorization: `Bearer ${authStore.token}`,
-        },
-      });
-
-      registroTerminoHoy.value = true;
-      success.value = true;
-    } catch (err) {
-      error.value = err.message || "Error al registrar reporte fuera de horario.";
-      console.error("Error en registrarFueraDeHorario:", err);
-      throw err;
-    } finally {
-      loading.value = false;
+    if (!id_escuela) {
+      await userStore.fetchSchoolData();
+      id_escuela = userStore.id_escuela;
     }
-  };
+
+    if (!id_persona || !id_escuela) {
+      throw new Error("Faltan id_persona o id_escuela");
+    }
+
+    // ✅ Accede directamente a formDataTermino
+    const { gestionesUrbanas, incidencias, gestiones, incidentes } = formDataTermino;
+
+    if (gestionesUrbanas === null) {
+      throw new Error("Indica si hubo gestiones urbanas");
+    }
+
+    if (incidencias === null) {
+      throw new Error("Indica si hubo incidencias");
+    }
+
+    // ✅ Asegúrate de que haya al menos una acción
+    if (gestionesUrbanas === "false" && incidencias === "false") {
+      throw new Error("No puedes enviar un reporte vacío. Indica si hubo gestiones o incidencias.");
+    }
+
+    const payload = {
+      id_persona,
+      id_escuela,
+      tiene_gestiones_urbanas: gestionesUrbanas === "true",
+      tiene_incidencias: incidencias === "true",
+      gestiones: gestionesUrbanas === "true" ? gestiones : [],
+      incidentes: incidencias === "true" ? incidentes : [],
+    };
+
+    await api.post("/auxesc/fueradehorario", payload, {
+      headers: {
+        Authorization: `Bearer ${authStore.token}`,
+      },
+    });
+
+    success.value = true;
+  } catch (err) {
+    error.value = err.message || "Error al registrar reporte fuera de horario.";
+    console.error("Error en registrarFueraDeHorario:", err);
+    throw err;
+  } finally {
+    loading.value = false;
+  }
+};
 
   return {
     loading,

@@ -72,53 +72,17 @@ const puedeVerFueraDeHorario = computed(
           Formularios
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- ✅ Tarjetas con permisos seguros -->
-            <ProgramaCard
-              v-if="puedeVerLlegada"
-              to="/auxilio-escolar/llegada"
-              :imagen-fondo="portada2"
-              titulo="Auxilio Escolar"
-              descripcion="Reporte de Llegada"
-            />
+          <div class="grid grid-cols-1 gap-6">
 
             <ProgramaCard
-              v-if="puedeVerTermino"
-              to="/auxilio-escolar/termino"
-              :imagen-fondo="portada3"
-              titulo="Auxilio Escolar"
-              descripcion="Reporte de Término"
-            />
-
-            <ProgramaCard
-              v-if="puedeVerFueraDeHorario"
-              to="/auxilio-escolar/fueradehorario"
+              to="/auxilio-escolar/auxescinicio"
               :imagen-fondo="portada1"
-              titulo="Reporte Fuera de Horario"
-              descripcion="Reporta incidencias fuera de tu jornada."
+              titulo="Auxilio Escolar"
             />
           </div>
         </div>
       </section>
-      <section v-if="puedeVerVistas === true">
-        <h2 class="titulo-2 mx-auto text-dorado-100 text-center">
-          Tableros de Reportes
-        </h2>
-        <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <ProgramaCard
-              to="/auxilio-escolar/semaforo"
-              titulo="Semáforo"
-              descripcion="Reporte al momento de Auxilio Escolar."
-            />
-            <ProgramaCard
-              to="/auxilio-escolar/historial"
-              titulo="Historial"
-              descripcion="Listado histórico de reportes de Axilio Escolar."
-            />
-          </div>
-        </div>
-      </section>
+      
     </section>
     <!-- Opcional: Muestra un loader mientras carga -->
     <div v-else class="flex justify-center py-10">
