@@ -4,11 +4,11 @@
     "paths": {
       "@/*": ["src/*"]
     },
-    "target": "ESNext",
-    "module": "ESNext",
+    "module": "ES2020",
+    "target": "ES2020",
     "strict": true,
     "jsx": "preserve",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "types": ["vite/client"],
     "skipLibCheck": true,
     "esModuleInterop": true,
