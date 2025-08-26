@@ -64,8 +64,6 @@ const puedeVerFueraDeHorario = computed(
         ¡Bienvenido al portal de Casas de Gobierno!
       </h2>
     </section>
-
-    <!-- Solo renderiza cuando no está cargando -->
     <section v-if="!cargando">
       <section v-if="puedeVerForms">
         <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
@@ -73,7 +71,6 @@ const puedeVerFueraDeHorario = computed(
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- ✅ Tarjetas con permisos seguros -->
             <ProgramaCard
               v-if="puedeVerLlegada"
               to="/auxilio-escolar/llegada"
@@ -120,7 +117,6 @@ const puedeVerFueraDeHorario = computed(
         </div>
       </section>
     </section>
-    <!-- Opcional: Muestra un loader mientras carga -->
     <div v-else class="flex justify-center py-10">
       <p>Cargando programas...</p>
     </div>
