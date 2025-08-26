@@ -1,9 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router';
-import type { RouteRecordRaw } from 'vue-router';
-//@ts-ignore
-import { useAuthStore } from '@/stores/auth';
+import { createRouter, createWebHistory } from 'vue-router'
 
-const routes: Array<RouteRecordRaw> = [
+const routes = [
   {
     path: '/',
     name: 'PaginaPrincipal',
@@ -40,7 +37,6 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/AuxilioEscolar/Semaforo.vue'),
     meta: { requiresAuth: true }
   },
-
   {
     path: '/auxilio-escolar/historial',
     name: 'AuxilioHistorial',
@@ -53,44 +49,36 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/Perfil.vue'),
     meta: { requiresAuth: true }
   },
-  // Ruta para manejar 404
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/NoEncontrado.vue')
   }
-];
+]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
-});
+})
 
-// Guardia de navegación global
-router.beforeEach(async (to, from, next) => {
-  const authStore = useAuthStore();
-  
-  // Verificar si la ruta requiere autenticación
+router.beforeEach(async (to, from, next) => { 
+  const { useAuthStore } = await import('@/stores/auth')
+  const authStore = useAuthStore()
+
   if (to.meta.requiresAuth) {
     if (authStore.token) {
-      // Usuario autenticado, permitir acceso
-      next();
+      next()
     } else {
-      // Redirigir a login con el returnTo en la query
       next({
         name: 'InicioSesion',
         query: { returnTo: to.fullPath }
-      });
+      })
     }
-  } 
-  // Redirigir si está autenticado y trata de acceder a login/register
-  else if (to.meta.hideWhenAuth && authStore.token) {
-    next({ name: 'PaginaPrincipal' }); // O a la ruta por defecto para autenticados
-  } 
-  // Permitir acceso a otras rutas públicas
-  else {
-    next();
+  } else if (to.meta.hideWhenAuth && authStore.token) {
+    next({ name: 'PaginaPrincipal' })
+  } else {
+    next()
   }
-});
+})
 
-export default router;
+export default router
