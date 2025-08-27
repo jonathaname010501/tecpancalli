@@ -13,6 +13,11 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  // Color de fondo como fallback o alternativa
+  colorFondo: {
+    type: String,
+    default: 'bg-guinda-100' // Usa una clase de Tailwind por defecto
+  },
   // Título y descripción como alternativa a slots (opcional)
   titulo: {
     type: String,
@@ -40,7 +45,6 @@ const cardClasses = computed(() => ({
 </script>
 
 <template>
-  <!-- Usa `:to` condicional y `custom` si necesitas más control -->
   <RouterLink
     v-slot="{ navigate }"
     :to="linkTo"
@@ -48,7 +52,9 @@ const cardClasses = computed(() => ({
   >
     <div
       :class="[
-        'block rounded-md card bg-guinda-100 text-gris-10 shadow-md w-full p-12 mx-auto border border-gris-20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gris-100/50',
+        'block rounded-md card text-gris-10 shadow-md w-full p-12 mx-auto border border-gris-20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gris-100/50',
+        // Aplicar colorFondo por defecto, pero se sobrescribe si hay imagen
+        imagenFondo ? '' : colorFondo,
         cardClasses
       ]"
       :style="
@@ -57,19 +63,19 @@ const cardClasses = computed(() => ({
               backgroundImage: `url(${imagenFondo})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat',
-              opacity: 0.9
+              backgroundRepeat: 'no-repeat'
             }
           : {}
       "
       @click="disabled ? null : navigate()"
       role="link"
       :tabindex="disabled ? -1 : 0"
+      class="relative"
     >
-      <!-- Overlay oscuro si hay imagen de fondo -->
+      <!-- Overlay oscuro solo si hay imagen de fondo (para mejorar legibilidad del texto blanco) -->
       <div
         v-if="imagenFondo"
-        class="absolute inset-0 bg-black/30"
+        class="absolute inset-0 bg-black/30 pointer-events-none"
       ></div>
 
       <div class="relative z-10">
@@ -108,6 +114,4 @@ const cardClasses = computed(() => ({
   transform: translateY(-2px);
   box-shadow: var(--sombra-x) calc(var(--sombra-y) + 2px) var(--sombra-blur) var(--sombra-color);
 }
-
-
 </style>

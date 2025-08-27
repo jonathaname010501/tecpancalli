@@ -45,11 +45,6 @@ onMounted(async () => {
 const puedeVerForms = computed(() => userStore.forms?.length > 0);
 const puedeVerVistas = computed(() => userStore.vist?.length > 0);
 
-const puedeVerLlegada = computed(() => userStore.forms?.includes(1) ?? false);
-const puedeVerTermino = computed(() => userStore.forms?.includes(2) ?? false);
-const puedeVerFueraDeHorario = computed(
-  () => userStore.forms?.includes(3) ?? false
-);
 </script>
 
 <template>
@@ -67,7 +62,7 @@ const puedeVerFueraDeHorario = computed(
 
     <!-- Solo renderiza cuando no está cargando -->
     <section v-if="!cargando">
-      <section v-if="puedeVerForms">
+      <section v-if="puedeVerForms || puedeVerVistas">
         <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
           Formularios
         </h2>

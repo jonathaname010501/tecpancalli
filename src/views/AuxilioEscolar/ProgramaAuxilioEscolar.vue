@@ -11,6 +11,8 @@ const userStore = useUserStore();
 const horaActual = ref("");
 const saludo = ref("");
 const cargando = ref(true);
+const habilitarOrdinario = ref(false);
+const habilitarExtra = ref(false);
 
 const actualizarHora = () => {
   const ahora = new Date();
@@ -26,6 +28,10 @@ const actualizarHora = () => {
   } else {
     saludo.value = "Buenas noches ";
   }
+  if(horas > 15 && horas < 23)
+    habilitarOrdinario.value = true;
+  if(horas < 16)
+    habilitarExtra.value = true;
 };
 
 onMounted(async () => {
@@ -54,38 +60,37 @@ const puedeVerFueraDeHorario = computed(
     
     <section class="text-center mx-auto py-5">
       <h1 class="titulo-1 text-guinda-100 mb-5">
-        {{ saludo }} {{ userStore.nombre || "Usuario" }}
-      </h1>
-      <h2 class="titulo-2 text-dorado-100">
         Programa: Auxilio Escolar
-      </h2>
+      </h1>
     </section>
 
     <!-- Solo renderiza cuando no está cargando -->
     <section v-if="!cargando">
       <section v-if="puedeVerForms">
-        <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
+        <h2 class="titulo-2 mx-auto text-dorado-100 text-center">
           Formularios de reportes
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- ✅ Tarjetas con permisos seguros -->
             <ProgramaCard
-              v-if="puedeVerLlegada"
+              v-if="puedeVerLlegada && habilitarOrdinario"
               to="/auxilio-escolar/llegada"
               titulo="Auxilio Escolar"
               descripcion="Reporte de Llegada"
+              colorFondo="bg-verde-100"
             />
 
             <ProgramaCard
-              v-if="puedeVerTermino"
+              v-if="puedeVerTermino && habilitarOrdinario"
               to="/auxilio-escolar/termino"
               titulo="Auxilio Escolar"
               descripcion="Reporte de Término"
+              colorFondo="bg-rojo-100"
             />
 
             <ProgramaCard
-              v-if="puedeVerFueraDeHorario"
+              v-if="puedeVerFueraDeHorario && habilitarExtra"
               to="/auxilio-escolar/fueradehorario"
               titulo="Reporte Fuera de Horario"
               descripcion="Reporta incidencias fuera de tu jornada."
@@ -108,6 +113,7 @@ const puedeVerFueraDeHorario = computed(
               to="/auxilio-escolar/historial"
               titulo="Historial"
               descripcion="Listado histórico de reportes de Axilio Escolar."
+              colorFondo="bg-dorado-100"
             />
           </div>
         </div>
