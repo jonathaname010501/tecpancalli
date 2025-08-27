@@ -46,6 +46,7 @@ const submitLogin = async () => {
           Inicio de sesión
         </h1>
 
+        <!-- ✅ Solo un formulario -->
         <form @submit.prevent="submitLogin" class="space-y-4">
           <!-- Mensaje de error -->
           <div v-if="errorMessage" class="text-red-500 cuerpo-2">
