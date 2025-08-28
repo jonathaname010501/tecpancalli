@@ -1,27 +1,21 @@
 <script setup>
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 import { useUserStore } from "@/stores/persona";
-import { useAuthStore } from "@/stores/auth";
-import api from "@/services/api/axios";
+import { useHistorialStore } from "@/stores/historial"; // ✅ Usamos la store
 import casas from "@/assets/data/casas.json";
 
 const router = useRouter();
 const userStore = useUserStore();
-const authStore = useAuthStore();
-
-// Estado
-const loading = ref(true);
-const reportes = ref([]);
-const error = ref(null);
+const historialStore = useHistorialStore(); // ✅ Instancia de la store
 
 // Filtros
 const fecha = ref("");
 const filtroCasa = ref("");
-const tipoReporte = ref("ordinario"); // Por defecto: "ordinario" o "extraordinario"
+const tipoReporte = ref("ORD"); // ✅ Cambiado a "ORD" / "EXTRA"
 
 // Lista de casas
 const casasList = ref(casas);
@@ -30,7 +24,7 @@ const casasList = ref(casas);
 const hoy = new Date().toISOString().split("T")[0];
 fecha.value = hoy;
 
-// Obtener datos al montar
+// Establecer casa por defecto al montar
 onMounted(async () => {
   try {
     if (!userStore.id_escuela) {
@@ -38,7 +32,7 @@ onMounted(async () => {
       await userStore.fetchSchoolData();
     }
 
-    // Establecer casa por defecto
+    // Establecer casa por defecto si existe
     if (userStore.casa && !filtroCasa.value) {
       const casaMatch = casasList.value.find(c => c.alcaldia === userStore.casa);
       if (casaMatch) {
@@ -46,58 +40,30 @@ onMounted(async () => {
       }
     }
 
-    await cargarHistorial();
+    // Cargar historial inicial
+    await historialStore.cargarHistorial({
+      fecha: fecha.value,
+      id_casa: filtroCasa.value || null,
+      tipo: tipoReporte.value,
+    });
   } catch (err) {
-    error.value = "No se pudo cargar el historial.";
-    console.error(err);
-  } finally {
-    loading.value = false;
+    // El error ya está manejado en la store, pero puedes reaccionar si es necesario
+    console.error("Error al inicializar historial:", err);
   }
 });
 
-// Cargar historial según tipo
-const cargarHistorial = async () => {
+// Watch para refiltrar automáticamente al cambiar cualquier filtro
+watch([fecha, filtroCasa, tipoReporte], async () => {
   try {
-    loading.value = true;
-    error.value = null;
-    reportes.value = [];
-
-    if (!authStore.token) {
-      throw new Error("No hay token de autenticación");
-    }
-
-    const payload = {
+    await historialStore.cargarHistorial({
       fecha: fecha.value,
-      id_casa: filtroCasa.value || null,
-      tipo: tipoReporte.value, // "ordinario" o "extraordinario"
-      id_persona: authStore.persona?.id_persona || null,
-      id_escuela: userStore.id_escuela || null
-    };
-
-    const response = await api.post("/reportes/historial", payload, {
-      headers: {
-        Authorization: `Bearer ${authStore.token}`,
-        "Content-Type": "application/json"
-      }
+      id_casa: filtroCasa.value || null, // null para "TODAS LAS CASAS"
+      tipo: tipoReporte.value,
     });
-
-    // El backend debe devolver un array limpio
-    reportes.value = Array.isArray(response.data) ? response.data : [];
   } catch (err) {
-    error.value = err.response?.data?.message || "Error al cargar el historial.";
-    console.error("Error en cargarHistorial:", err);
-  } finally {
-    loading.value = false;
+    // Opcional: manejar errores específicos aquí (ej. mostrar toast)
+    console.error("Error al aplicar filtros:", err);
   }
-};
-
-// Filtrar localmente (opcional, si el backend ya filtró por tipo)
-const reportesFiltrados = computed(() => {
-  return reportes.value.filter(r => {
-    const porFecha = !fecha.value || r.fecha === fecha.value;
-    const porCasa = !filtroCasa.value || r.id_casa === Number(filtroCasa.value);
-    return porFecha && porCasa;
-  });
 });
 
 // Obtener nombre de la casa
@@ -106,16 +72,14 @@ const nombreCasa = (id) => {
   return casa ? casa.nombre_completo : "Sin casa";
 };
 
-// Navegar a detalle: por tipo de reporte
+// Navegar a detalle
 const verDetalles = (reporte) => {
-  if (tipoReporte.value === "ordinario") {
-    // Reporte ordinario: llegada o término
+  if (tipoReporte.value === "ORD") {
     router.push({
       name: "ReporteOrdinarioDetalle",
-      params: { id: reporte.id, tipo: reporte.tipo } // tipo = "llegada" o "termino"
+      params: { id: reporte.id, tipo: reporte.tipo } // tipo: "llegada" o "termino"
     });
-  } else if (tipoReporte.value === "extraordinario") {
-    // Reporte extraordinario
+  } else if (tipoReporte.value === "EXTRA") {
     router.push({
       name: "ReporteExtraordinarioDetalle",
       params: { id: reporte.id }
@@ -123,10 +87,15 @@ const verDetalles = (reporte) => {
   }
 };
 
-// Aplicar filtros
-const aplicarFiltros = () => {
-  cargarHistorial();
-};
+// ✅ Datos computados desde la store
+const reportesFiltrados = computed(() => {
+  // La store ya trae datos filtrados por el backend, pero si necesitas filtrar más:
+  return historialStore.reportes.filter(r => {
+    const porFecha = !fecha.value || r.fecha === fecha.value;
+    const porCasa = !filtroCasa.value || r.id_casa === Number(filtroCasa.value);
+    return porFecha && porCasa;
+  });
+});
 </script>
 
 <template>
@@ -140,7 +109,7 @@ const aplicarFiltros = () => {
       </div>
 
       <!-- Filtros -->
-      <div class="bg-marfil border-radio-4 sombra p-6 mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-marfil border-radio-4 sombra p-6 mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Fecha -->
         <div>
           <label class="block cuerpo-2 text-gris-100 mb-2">Fecha</label>
@@ -148,7 +117,6 @@ const aplicarFiltros = () => {
             v-model="fecha"
             type="date"
             class="w-full p-2 border border-gris-40 rounded"
-            @change="aplicarFiltros"
           />
         </div>
 
@@ -158,7 +126,6 @@ const aplicarFiltros = () => {
           <select
             v-model="filtroCasa"
             class="w-full p-2 border border-gris-40 rounded"
-            @change="aplicarFiltros"
           >
             <option value="">TODAS LAS CASAS</option>
             <option
@@ -177,34 +144,21 @@ const aplicarFiltros = () => {
           <select
             v-model="tipoReporte"
             class="w-full p-2 border border-gris-40 rounded"
-            @change="aplicarFiltros"
           >
-            <option value="ordinario">Ordinario</option>
-            <option value="extraordinario">Extraordinario</option>
+            <option value="ORD">Ordinario</option>
+            <option value="EXTRA">Extraordinario</option>
           </select>
-        </div>
-
-        <!-- Botón -->
-        <div class="flex items-end">
-          <Boton
-            variante="primario"
-            tamano="mediano"
-            @click="aplicarFiltros"
-            :loading="loading"
-          >
-            Buscar
-          </Boton>
         </div>
       </div>
 
       <!-- Estado de carga -->
-      <div v-if="loading" class="text-center py-8">
+      <div v-if="historialStore.loading" class="text-center py-8">
         <p class="cuerpo-2 text-gris-80">Cargando reportes...</p>
       </div>
 
       <!-- Error -->
-      <div v-else-if="error" class="text-center py-8 text-rojo-600">
-        <p>{{ error }}</p>
+      <div v-else-if="historialStore.error" class="text-center py-8 text-rojo-600">
+        <p>{{ historialStore.error }}</p>
       </div>
 
       <!-- Tabla -->
@@ -223,9 +177,9 @@ const aplicarFiltros = () => {
               v-for="reporte in reportesFiltrados"
               :key="reporte.id"
               :class="{
-                'bg-azul-5': tipoReporte === 'ordinario' && reporte.tipo === 'llegada',
-                'bg-dorado-5': tipoReporte === 'ordinario' && reporte.tipo === 'termino',
-                'bg-gris-5': tipoReporte === 'extraordinario'
+                'bg-azul-5': tipoReporte === 'ORD' && reporte.tipo === 'llegada',
+                'bg-dorado-5': tipoReporte === 'ORD' && reporte.tipo === 'termino',
+                'bg-gris-5': tipoReporte === 'EXTRA'
               }"
             >
               <td class="py-3 px-4 cuerpo-2 text-gris-100">{{ reporte.escuela }}</td>
@@ -236,13 +190,13 @@ const aplicarFiltros = () => {
                 <span
                   class="inline-block px-3 py-1 text-xs font-medium rounded-full"
                   :class="{
-                    'bg-azul-100 text-azul-800': tipoReporte === 'ordinario' && reporte.tipo === 'llegada',
-                    'bg-dorado-100 text-dorado-800': tipoReporte === 'ordinario' && reporte.tipo === 'termino',
-                    'bg-morado-100 text-morado-800': tipoReporte === 'extraordinario'
+                    'bg-azul-100 text-azul-800': tipoReporte === 'ORD' && reporte.tipo === 'llegada',
+                    'bg-dorado-100 text-dorado-800': tipoReporte === 'ORD' && reporte.tipo === 'termino',
+                    'bg-morado-100 text-morado-800': tipoReporte === 'EXTRA'
                   }"
                 >
                   {{ 
-                    tipoReporte === 'ordinario'
+                    tipoReporte === 'ORD'
                       ? (reporte.tipo === 'llegada' ? 'Llegada' : 'Término')
                       : 'Extraordinario'
                   }}

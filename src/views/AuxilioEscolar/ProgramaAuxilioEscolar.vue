@@ -12,7 +12,7 @@ const horaActual = ref("");
 const saludo = ref("");
 const cargando = ref(true);
 const habilitarOrdinario = ref(false);
-const habilitarExtra = ref(false);
+const habilitarExtra = ref(true);
 
 const actualizarHora = () => {
   const ahora = new Date();
@@ -28,10 +28,10 @@ const actualizarHora = () => {
   } else {
     saludo.value = "Buenas noches ";
   }
-  if(horas > 15 && horas < 23)
+  if(horas > 15 && horas < 23){
     habilitarOrdinario.value = true;
-  if(horas < 16)
-    habilitarExtra.value = true;
+    habilitarExtra.value = false
+  }
 };
 
 onMounted(async () => {
