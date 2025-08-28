@@ -71,10 +71,12 @@ const puedeVerFueraDeHorario = computed(
           Formularios de reportes
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div 
+          v-if="habilitarOrdinario"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- ✅ Tarjetas con permisos seguros -->
             <ProgramaCard
-              v-if="puedeVerLlegada && habilitarOrdinario"
+              v-if="puedeVerLlegada"
               to="/auxilio-escolar/llegada"
               titulo="Auxilio Escolar"
               descripcion="Reporte de Llegada"
@@ -82,7 +84,7 @@ const puedeVerFueraDeHorario = computed(
             />
 
             <ProgramaCard
-              v-if="puedeVerTermino && habilitarOrdinario"
+              v-if="puedeVerTermino"
               to="/auxilio-escolar/termino"
               titulo="Auxilio Escolar"
               descripcion="Reporte de Término"

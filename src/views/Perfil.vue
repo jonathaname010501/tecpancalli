@@ -30,15 +30,19 @@ onMounted(async () => {
       </h1>
       <div class="m-3 card gap-5 sombra">
         <div class="rounded-t mx-auto bg-gris-10 text-marfil p-5">
-          <div class="grid grid-cols-2">
-            <div class="bg-white w-70 rounded h-[95%]"></div>
-            <div>
+          <div class="flex justify-around items-center">
+            <div class="bg-white rounded-lg w-60 h-60 md:w-80 md:h-80 flex items-center justify-center">
               <img
-                src="../assets//icons/logo-cdmx-vertical.svg"
-                alt="Logotipo de la CDMX vertical"
-                class="w-80"
+                src="../assets/icons/Avatar.svg"
+                alt="Avatar"
+                class="w-50 md:w-70"
               />
             </div>
+            <img
+              src="../assets/icons/logo-cdmx-vertical.svg"
+              alt="Logo CDMX"
+              class="w-50 md:w-70"
+            />
           </div>
         </div>
         <div class="mx-auto bg-guinda-100 text-marfil p-5 text-center">
@@ -48,6 +52,7 @@ onMounted(async () => {
           </h1>
         </div>
         <div class="mx-auto bg-dorado-100 text-marfil p-5 text-center">
+          <h2 class="cuerpo-2">ALCALDÍA:</h2>
           <h2 class="titulo-2">
              {{ userStore.casa ? (casas.find(c => c.id_casa === userStore.casa)?.nombre_completo || "CIUDAD DE MÉXICO") : "CIUDAD DE MÉXICO" }}
           </h2>

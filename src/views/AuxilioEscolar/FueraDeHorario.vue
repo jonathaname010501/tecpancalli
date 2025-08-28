@@ -83,8 +83,8 @@ onMounted(async () => {
         <p class="cuerpo-2 text-gris-80 mb-5">
           Registra Gestiones Urbanas o Incidencias que ocurrieron fuera de tu jornada.
         </p>
-        <p class="cuerpo-2 text-rojo-100">
-          Recuerda que este reporte no sustituye tus actividades.
+        <p class="cuerpo-1 text-rojo-100">
+          Recuerda que este reporte NO sustituye los reportes de tu jornada.
         </p>
       </div>
 
