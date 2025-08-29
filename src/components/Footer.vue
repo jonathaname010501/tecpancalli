@@ -15,7 +15,7 @@ const logoURL = computed(() => {
   <footer class="py-4 bg-guinda-100 text-marfil px-6">
     <div class="contenedor mx-auto">
       <!-- Logo de la CDMX e iconos de redes sociales. -->
-      <div class="grid grid-cols-2">
+      <div class="grid md:grid-cols-2 gap-5">
         <div>
           <img
             :src="logoURL"
@@ -23,7 +23,7 @@ const logoURL = computed(() => {
             class="md:w-160"
           />
         </div>
-        <div class="flex gap-8 justify-end my-auto">
+        <div class="flex gap-8 justify-around md:justify-end my-auto">
           <a href="https://www.facebook.com/GobiernoCDMX/" target="_blank">
             <img src="../assets/icons/fb.svg" alt="Facebook" class="w-5 h-5" />
           </a>
@@ -57,12 +57,12 @@ const logoURL = computed(() => {
         </div>
       </div>
       <!-- Enlaces a portales de atencion ciudadana, transparencia y opcional 1 -->
-      <div class="grid md:grid-cols-5 py-5">
+      <div class="grid py-5">
         <div class="cuerpo-2 font-bold inline-block">
           <a
             href="https://sapci.cdmx.gob.mx/"
             target="_blank"
-            class="inline-flex items-center text-white"
+            class="inline-flex items-center text-white mt-5"
           >
             <img
               src="../assets/icons/Casa.svg"
@@ -78,11 +78,6 @@ const logoURL = computed(() => {
         <span class="font-bold">Dirección:</span>
         Avenida 20 de Noviembre 195 Piso 3
         Colonia Centro, Alcaldía Cuauhtémoc C.P. 06090, Ciudad de México 
-      </div>
-      <!-- Politica de privacidad y terminos y condiciones -->
-      <div class="grid grid-cols-4 cuerpo-3 my-3">
-        <div>Politica de privacidad</div>
-        <div>Terminos y condiciones</div>
       </div>
       <div class="mt-2 cuerpo-3">
         SAPCI/CTGIETyE 2025

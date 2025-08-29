@@ -41,7 +41,7 @@ onMounted(async () => {
             <img
               src="../assets/icons/logo-cdmx-vertical.svg"
               alt="Logo CDMX"
-              class="w-50 md:w-70"
+              class="w-45 md:w-70"
             />
           </div>
         </div>

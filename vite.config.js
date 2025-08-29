@@ -1,23 +1,26 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
-import { fileURLToPath, URL } from 'node:url'; // Usar import.meta.url
-export default defineConfig({
+import { fileURLToPath, URL } from 'node:url';
+
+export default defineConfig(({ mode }) => {
+  return {
     plugins: [vue(), tailwindcss()],
     resolve: {
-        alias: {
-            '@': fileURLToPath(new URL('./src', import.meta.url)),
-            '~': fileURLToPath(new URL('./public', import.meta.url))
-        }
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '~': fileURLToPath(new URL('./public', import.meta.url))
+      }
     },
     server: {
-        proxy: {
-            '/api': {
-                target: 'http://localhost:3000',
-                changeOrigin: true,
-                rewrite: (path) => path,
-                secure: false
-            }
+      proxy: {
+        '/api': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+          secure: false
         }
-    }
+      }
+    },
+    base: '/auxilio-escolar/'
+  };
 });
