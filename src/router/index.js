@@ -58,6 +58,12 @@ const routes = [
         meta: { requiresAuth: true },
     },
     {
+        path: "/auxilio-escolar/historial/:id/:tipo",
+        name: "ReporteDetalle",
+        component: () => import("@/views/AuxilioEscolar/ReporteDetalle.vue"),
+        props: true
+        },
+    {
         path: "/perfil",
         name: "Perfil",
         component: () => import("@/views/Perfil.vue"),

@@ -11,11 +11,10 @@ export const useHistorialStore = defineStore("historial", () => {
   const error = ref(null);
 
   // Cargar historial con filtros
-  const cargarHistorial = async ({ fecha, id_casa, tipo }) => {
+  const cargarHistorial = async ({ fecha, casa, tipo }) => {
     try {
-      // Validación básica
-      if (!fecha || !id_casa || !tipo) {
-        throw new Error("Faltan parámetros: fecha, id_casa o tipo son requeridos.");
+      if (!fecha || !tipo) {
+        throw new Error("Faltan parámetros: 'fecha' y 'tipo' son requeridos.");
       }
 
       loading.value = true;
@@ -26,45 +25,42 @@ export const useHistorialStore = defineStore("historial", () => {
       if (!authStore.token) {
         throw new Error("No hay token de autenticación");
       }
+      
+      const payload = { fecha, casa, tipo };
 
-      const payload = {
-        fecha,
-        casa: id_casa, // El backend espera "casa", no "id_casa"
-        tipo, // "ORD" o "EXTRA"
-      };
-
-      const response = await api.post("/reportes/historial", payload, {
+      const response = await api.post("/auxesc/reportes/historial", payload, {
         headers: {
           Authorization: `Bearer ${authStore.token}`,
           "Content-Type": "application/json",
         },
       });
 
-      // Aseguramos que siempre sea un array
+      // ✅ Aseguramos que data sea array
       const data = Array.isArray(response.data) ? response.data : [];
 
-      // Mapeamos los datos si es necesario (ajusta según lo que devuelva tu backend)
+      // ✅ Mapeo seguro, con normalización de fecha
       const reportesMapeados = data.map((item) => ({
         id: item.id_reporte,
-        fecha: item.fecha_reporte,
+        fecha: item.fecha_reporte.split("T")[0],
         id_casa: item.id_casa,
-        // Puedes agregar más campos si el backend devuelve más info
+        escuela: item.escuela,
+        tipo: item.tipo,
       }));
 
       reportes.value = reportesMapeados;
     } catch (err) {
+      // ✅ Mejor manejo del error
       error.value =
         err.response?.data?.message ||
         err.message ||
         "Error al cargar el historial de reportes.";
       console.error("Error en useHistorialStore.cargarHistorial:", err);
-      throw err; // Para que el componente pueda manejar el error si es necesario
+      throw err;
     } finally {
       loading.value = false;
     }
   };
 
-  // Limpiar estado
   const reset = () => {
     reportes.value = [];
     error.value = null;

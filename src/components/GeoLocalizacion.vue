@@ -1,7 +1,26 @@
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick, defineProps, defineEmits } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+
+// Props para recibir coordenadas y modo
+const props = defineProps({
+  lat: {
+    type: Number,
+    default: null
+  },
+  lng: {
+    type: Number,
+    default: null
+  },
+  modo: {
+    type: String,
+    default: 'geolocalizacion', // 'geolocalizacion' o 'visualizacion'
+    validator: (value) => ['geolocalizacion', 'visualizacion'].includes(value)
+  }
+});
+
+const emit = defineEmits(['coords-updated']);
 
 // Solución para el icono marker de Leaflet
 const initLeafletIcons = () => {
@@ -15,8 +34,6 @@ const initLeafletIcons = () => {
 
 initLeafletIcons();
 
-const emit = defineEmits(['coords-updated']);
-
 const state = ref({
   loading: true,
   error: null,
@@ -27,8 +44,8 @@ const state = ref({
 let mapInstance = null;
 let markerInstance = null;
 
+// Inicializa el mapa con una posición
 const initMap = (position) => {
-  // Esperamos a que el DOM esté listo
   nextTick(() => {
     const container = document.getElementById('miniMap');
     if (!container) {
@@ -41,20 +58,23 @@ const initMap = (position) => {
     }
 
     const userLocation = [position.coords.latitude, position.coords.longitude];
-    
-    mapInstance = L.map('miniMap', {
+
+    // Configuración del mapa según el modo
+    const mapOptions = {
       center: userLocation,
       zoom: 16,
       zoomControl: false,
-      dragging: false,
-      touchZoom: false,
-      scrollWheelZoom: false,
-      doubleClickZoom: false,
-      boxZoom: false,
-      keyboard: false,
-      tap: false,
+      dragging: props.modo === 'geolocalizacion',
+      touchZoom: props.modo === 'geolocalizacion',
+      scrollWheelZoom: props.modo === 'geolocalizacion',
+      doubleClickZoom: props.modo === 'geolocalizacion',
+      boxZoom: props.modo === 'geolocalizacion',
+      keyboard: props.modo === 'geolocalizacion',
+      tap: props.modo === 'geolocalizacion',
       attributionControl: false
-    });
+    };
+
+    mapInstance = L.map('miniMap', mapOptions);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -63,19 +83,13 @@ const initMap = (position) => {
 
     markerInstance = L.marker(userLocation).addTo(mapInstance);
 
-    // Forzar redimensionamiento después de un breve retraso
     setTimeout(() => {
       mapInstance.invalidateSize();
     }, 100);
-
-    emit('coords-updated', {
-      lat: position.coords.latitude,
-      lng: position.coords.longitude,
-      accuracy: position.coords.accuracy
-    });
   });
 };
 
+// Manejo de errores de geolocalización
 const handleGeolocationError = (error) => {
   let message = 'Error al obtener la ubicación';
   switch(error.code) {
@@ -97,7 +111,28 @@ const handleGeolocationError = (error) => {
   };
 };
 
+// Obtiene la ubicación según el modo
 const getLocation = () => {
+  if (props.modo === 'visualizacion' && props.lat && props.lng) {
+    // Modo visualización: usar coordenadas pasadas
+    const fakePosition = {
+      coords: {
+        latitude: props.lat,
+        longitude: props.lng,
+        accuracy: 0
+      }
+    };
+    state.value = { 
+      loading: false, 
+      error: null,
+      coords: [props.lat, props.lng],
+      accuracy: 0
+    };
+    initMap(fakePosition);
+    return;
+  }
+
+  // Modo geolocalización
   state.value = { 
     loading: true, 
     error: null,
@@ -124,6 +159,11 @@ const getLocation = () => {
         accuracy: position.coords.accuracy
       };
       initMap(position);
+      emit('coords-updated', {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        accuracy: position.coords.accuracy
+      });
     },
     handleGeolocationError,
     {
@@ -134,6 +174,7 @@ const getLocation = () => {
   );
 };
 
+// Manejo de redimensionamiento
 const handleResize = () => {
   if (mapInstance) {
     mapInstance.invalidateSize();
@@ -165,7 +206,7 @@ onUnmounted(() => {
     <!-- Mensaje de error -->
     <div v-if="state.error" class="error-message">
       {{ state.error }}
-      <button @click="getLocation" class="retry-button">Reintentar</button>
+      <button v-if="modo === 'geolocalizacion'" @click="getLocation" class="retry-button">Reintentar</button>
     </div>
 
     <!-- Contenedor del mapa -->
@@ -229,13 +270,5 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   background-color: #f5f5f5;
-}
-
-.map-footer {
-  padding: 0.5rem;
-  text-align: center;
-  background-color: white;
-  font-size: 0.875rem;
-  color: #666;
 }
 </style>

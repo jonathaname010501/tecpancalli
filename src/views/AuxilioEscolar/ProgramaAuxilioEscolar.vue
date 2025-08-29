@@ -11,8 +11,6 @@ const userStore = useUserStore();
 const horaActual = ref("");
 const saludo = ref("");
 const cargando = ref(true);
-const habilitarOrdinario = ref(false);
-const habilitarExtra = ref(true);
 
 const actualizarHora = () => {
   const ahora = new Date();
@@ -27,10 +25,6 @@ const actualizarHora = () => {
     saludo.value = "Buenas tardes ";
   } else {
     saludo.value = "Buenas noches ";
-  }
-  if(horas > 15 && horas < 23){
-    habilitarOrdinario.value = true;
-    habilitarExtra.value = false
   }
 };
 
@@ -72,7 +66,6 @@ const puedeVerFueraDeHorario = computed(
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div 
-          v-if="habilitarOrdinario"
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- ✅ Tarjetas con permisos seguros -->
             <ProgramaCard
@@ -92,7 +85,7 @@ const puedeVerFueraDeHorario = computed(
             />
 
             <ProgramaCard
-              v-if="puedeVerFueraDeHorario && habilitarExtra"
+              v-if="puedeVerFueraDeHorario"
               to="/auxilio-escolar/fueradehorario"
               titulo="Reporte Fuera de Horario"
               descripcion="Reporta incidencias fuera de tu jornada."

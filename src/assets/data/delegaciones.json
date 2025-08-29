@@ -1,0 +1,23 @@
+[
+  {"id_casa": 1, "nombre_casa": "AOB", "nombre_completo": "ALVARO OBREGON"},
+  {"id_casa": 2, "nombre_casa": "AZC", "nombre_completo": "AZCAPOTZALCO"},
+  {"id_casa": 5, "nombre_casa": "CUJ", "nombre_completo": "CUAUHTEMOC"},
+  {"id_casa": 10, "nombre_casa": "IZC", "nombre_completo": "IZTACALCO"},
+  {"id_casa": 11, "nombre_casa": "IZP-A", "nombre_completo": "IZTAPALAPA-A"},
+  {"id_casa": 15, "nombre_casa": "MAC", "nombre_completo": "LA MAGDALENA CONTRERAS"},
+  {"id_casa": 16, "nombre_casa": "MIH", "nombre_completo": "MILPA ALTA"},
+  {"id_casa": 17, "nombre_casa": "MIL", "nombre_completo": "MIGUEL HIDALGO"},
+  {"id_casa": 18, "nombre_casa": "TLH", "nombre_completo": "TLÁHUAC"},
+  {"id_casa": 19, "nombre_casa": "TLP", "nombre_completo": "TLALPAN"},
+  {"id_casa": 21, "nombre_casa": "XOC", "nombre_completo": "XOCHIMILCO"},
+  {"id_casa": 3, "nombre_casa": "BJU", "nombre_completo": "BENITO JUAREZ"},
+  {"id_casa": 4, "nombre_casa": "COY", "nombre_completo": "COYOACAN"},
+  {"id_casa": 6, "nombre_casa": "CUH", "nombre_completo": "CUAJIMALPA"},
+  {"id_casa": 7, "nombre_casa": "GAM-A", "nombre_completo": "GUSTAVO A. MADERO-A"},
+  {"id_casa": 8, "nombre_casa": "GAM-B", "nombre_completo": "GUSTAVO A. MADERO-B"},
+  {"id_casa": 9, "nombre_casa": "GAM-C", "nombre_completo": "GUSTAVO A. MADERO-C"},
+  {"id_casa": 12, "nombre_casa": "IZP-B", "nombre_completo": "IZTAPALAPA-B"},
+  {"id_casa": 13, "nombre_casa": "IZP-C", "nombre_completo": "IZTAPALAPA-C"},
+  {"id_casa": 14, "nombre_casa": "IZP-D", "nombre_completo": "IZTAPALAPA-D"},
+  {"id_casa": 20, "nombre_casa": "VCA", "nombre_completo": "VENUSTIANO CARRANZA"}
+]
