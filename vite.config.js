@@ -21,6 +21,6 @@ export default defineConfig(({ mode }) => {
         }
       }
     },
-    base: '/auxilio-escolar/'
+    base: '/'
   };
 });
