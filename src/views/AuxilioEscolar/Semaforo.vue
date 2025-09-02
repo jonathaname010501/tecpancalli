@@ -5,7 +5,7 @@ import Footer from "@/components/Footer.vue";
 import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
 import { useSemaforoStore } from "@/stores/semaforo";
-import casas from "@/assets/data/casas.json";
+import casas from "@/assets/data/delegaciones.json";
 
 const userStore = useUserStore();
 const authStore = useAuthStore();
