@@ -52,7 +52,7 @@ onMounted(async () => {
           </h1>
         </div>
         <div class="mx-auto bg-dorado-100 text-marfil p-5 text-center">
-          <h2 class="cuerpo-2">ALCALDÍA:</h2>
+          <h2 class="cuerpo-2">CASA DE GOBIERNO:</h2>
           <h2 class="titulo-2">
              {{ userStore.casa ? (casas.find(c => c.id_casa === userStore.casa)?.nombre_completo || "CIUDAD DE MÉXICO") : "CIUDAD DE MÉXICO" }}
           </h2>

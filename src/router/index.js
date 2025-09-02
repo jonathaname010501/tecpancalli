@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from "vue-router";
-//@ts-ignore
 import { useAuthStore } from "@/stores/auth";
 const routes = [
     {
@@ -67,6 +66,18 @@ const routes = [
         path: "/perfil",
         name: "Perfil",
         component: () => import("@/views/Perfil.vue"),
+        meta: { requiresAuth: true },
+    },
+    {
+        path: "/boveda",
+        name: "BovedaDigitalUsuario",
+        component: () => import("@/views/BovedaDigital/PanelUsuario.vue"),
+        meta: { requiresAuth: true },
+    },
+    {
+        path: "/bovedasusuario",
+        name: "BovedaDigitalSuperUsuario",
+        component: () => import("@/views/BovedaDigital/PanelSUsuario.vue"),
         meta: { requiresAuth: true },
     },
     // Ruta para manejar 404

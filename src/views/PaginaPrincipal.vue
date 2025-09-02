@@ -44,13 +44,13 @@ onMounted(async () => {
 
 const puedeVerForms = computed(() => userStore.forms?.length > 0);
 const puedeVerVistas = computed(() => userStore.vist?.length > 0);
-
+const puedeVerBoveda = computed(() => userStore.vist.includes(3));
+const bovedaSUser = computed(() => userStore.vist.includes(4));
 </script>
 
 <template>
   <Header variante="normal" />
   <main class="min-h-screen">
-    
     <section class="text-center mx-auto py-5">
       <h1 class="titulo-1 text-guinda-100 mb-5">
         {{ saludo }} {{ userStore.nombre || "Usuario" }}
@@ -62,9 +62,9 @@ const puedeVerVistas = computed(() => userStore.vist?.length > 0);
 
     <!-- Solo renderiza cuando no está cargando -->
     <section v-if="!cargando">
-      <section v-if="puedeVerForms || puedeVerVistas">
+      <section v-if="puedeVerForms">
         <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
-          Formularios
+          Programas
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
@@ -73,6 +73,29 @@ const puedeVerVistas = computed(() => userStore.vist?.length > 0);
               to="/auxilio-escolar/auxescinicio"
               :imagen-fondo="portada1"
               titulo="Auxilio Escolar"
+              descripcion="Accede a los formularios para reportar Gestiones Urbanas e Incidencias"
+            />
+          </div>
+        </div>
+
+      </section>
+      <!-- Vista a Boveda Digital -->
+      <section v-if="puedeVerBoveda">
+        <h2 class="titulo-2 mx-auto text-dorado-100 text-center">
+          Otros
+        </h2>
+        <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
+          <div class="grid grid-cols-1 gap-6">
+
+            <ProgramaCard
+              to="/boveda"
+              titulo="Bóveda Dígital"
+              descripcion="Guarda archivos de forma centralizada."
+            />
+            <ProgramaCard v-if="bovedaSUser"
+              to="/bovedasusuario"
+              titulo="Bóveda Dígital: Super Usuario"
+              descripcion="Consulta los archivos guardados."
             />
           </div>
         </div>
