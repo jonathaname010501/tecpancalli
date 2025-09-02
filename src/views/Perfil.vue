@@ -19,7 +19,6 @@ onMounted(async () => {
 
 <template>
   <Header variante="normal" />
-
   <div class="min-h-screen flex flex-col">
     <main
       class="flex-grow mx-auto px-[var(--espacio-16)] py-[var(--espacio-24)] w-full max-w-7xl space-y-[var(--espacio-24)]"
@@ -52,7 +51,7 @@ onMounted(async () => {
           </h1>
         </div>
         <div class="mx-auto bg-dorado-100 text-marfil p-5 text-center">
-          <h2 class="cuerpo-2">CASA DE GOBIERNO:</h2>
+          <h2 class="cuerpo-2">{{ userStore.casa ? "CASA DE GOBIERNO:" : "ESTRUCTURA" }}</h2>
           <h2 class="titulo-2">
              {{ userStore.casa ? (casas.find(c => c.id_casa === userStore.casa)?.nombre_completo || "CIUDAD DE MÉXICO") : "CIUDAD DE MÉXICO" }}
           </h2>

@@ -20,6 +20,17 @@ const tipoReporte = ref("ORD");
 // Lista de casas
 const casasList = ref(casas);
 
+// Computed para verificar si el usuario tiene casa asignada
+const tieneCasaAsignada = computed(() => {
+  return Boolean(userStore.casa) && userStore.casa !== "";
+});
+
+// Computed para obtener el ID de casa del usuario
+const idCasaUsuario = computed(() => {
+  if (!tieneCasaAsignada.value) return null;
+  return Number(userStore.casa);
+});
+
 // Fecha por defecto: hoy
 const hoy = new Date().toISOString().split("T")[0];
 fecha.value = hoy;
@@ -27,9 +38,12 @@ fecha.value = hoy;
 // Función para cargar historial con los filtros actuales
 const aplicarFiltros = async () => {
   try {
+    // Si el usuario tiene casa asignada, siempre usar esa casa
+    const casaAFiltrar = tieneCasaAsignada.value ? idCasaUsuario.value : (filtroCasa.value || null);
+    
     await historialStore.cargarHistorial({
       fecha: fecha.value,
-      casa: filtroCasa.value || null,
+      casa: casaAFiltrar,
       tipo: tipoReporte.value,
     });
   } catch (err) {
@@ -45,8 +59,11 @@ onMounted(async () => {
       await userStore.fetchSchoolData();
     }
 
-    // Establecer casa por defecto
-    if (userStore.casa && !filtroCasa.value) {
+    // Si el usuario tiene casa asignada, preseleccionarla y deshabilitar cambios
+    if (tieneCasaAsignada.value) {
+      filtroCasa.value = idCasaUsuario.value;
+    } else if (userStore.casa && !filtroCasa.value) {
+      // Para compatibilidad con el formato anterior
       const casaMatch = casasList.value.find(
         (c) => c.alcaldia === userStore.casa
       );
@@ -72,12 +89,22 @@ const nombreCasa = (id) => {
 const verDetalles = (reporte) => {
   router.push({
     name: "ReporteDetalle",
-    params: { id: reporte.id, tipo: reporte.tipo } // ✅ Aquí estaba el error
+    params: { id: reporte.id, tipo: reporte.tipo }
   });
 };
 
-// ✅ Datos filtrados (aunque el backend ya filtra, podemos re-filtrar por si acaso)
+// ✅ Datos filtrados - el backend ya filtra, pero mantenemos el filtro frontend por consistencia
 const reportesFiltrados = computed(() => {
+  // Si el usuario tiene casa asignada, filtrar solo por esa casa
+  if (tieneCasaAsignada.value) {
+    return historialStore.reportes.filter(r => {
+      const porFecha = !fecha.value || r.fecha === fecha.value;
+      const porCasa = r.id_casa === idCasaUsuario.value;
+      return porFecha && porCasa;
+    });
+  }
+  
+  // Si no tiene casa asignada, usar el filtro seleccionado
   return historialStore.reportes.filter(r => {
     const porFecha = !fecha.value || r.fecha === fecha.value;
     const porCasa = !filtroCasa.value || r.id_casa === Number(filtroCasa.value);
@@ -115,6 +142,7 @@ const reportesFiltrados = computed(() => {
           <label class="block cuerpo-2 text-gris-100 mb-2">Casa de Gobierno</label>
           <select
             v-model="filtroCasa"
+            :disabled="tieneCasaAsignada"
             class="w-full p-2 border border-gris-40 rounded"
             @change="aplicarFiltros"
           >

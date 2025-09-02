@@ -62,7 +62,7 @@ const bovedaSUser = computed(() => userStore.vist.includes(4));
 
     <!-- Solo renderiza cuando no está cargando -->
     <section v-if="!cargando">
-      <section v-if="puedeVerForms">
+      <section v-if="puedeVerForms || puedeVerVistas">
         <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
           Programas
         </h2>
