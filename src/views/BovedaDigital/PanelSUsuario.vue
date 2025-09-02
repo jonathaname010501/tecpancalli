@@ -1,9 +1,8 @@
-<!-- views/BovedaDigital/PanelSUsuario.vue -->
 <script setup>
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
-import { useAlmacenamientoPersonal } from "@/stores/almacenamiento";
+import { useSuperUsuarioStore } from "@/stores/superusuario"; // ✅ Nueva store
 import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
 import { ref, onMounted } from "vue";
@@ -13,25 +12,26 @@ import etiquetasDisponibles from "@/assets/data/etiquetas.json";
 
 const authStore = useAuthStore();
 const userStore = useUserStore();
-const almacenamiento = useAlmacenamientoPersonal();
+const superusuarioStore = useSuperUsuarioStore(); // ✅ Usar nueva store
 
 const cargando = ref(true);
 
 // Estados para etiquetas
-const archivoEtiquetas = ref(null); // archivo actual al que se le asignan etiquetas
-const etiquetasSeleccionadas = ref([]); // etiquetas seleccionadas por el usuario (IDs)
+const archivoEtiquetas = ref(null);
+const etiquetasSeleccionadas = ref([]);
 
 onMounted(async () => {
   if (authStore.checkAuth()) {
-    await almacenamiento.cargarTodosLosArchivos();
+    await superusuarioStore.cargarTodosLosArchivos(); // ✅ Usar nueva acción
   }
   cargando.value = false;
 });
 
-// Acciones
+// Acciones - Actualizadas para usar rutas de superusuario
 const descargarArchivo = (arch) => {
   const token = localStorage.getItem('token');
-  const url = `${import.meta.env.VITE_API_URL}/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
+  // ✅ Cambiar URL a ruta de superusuario
+  const url = `${import.meta.env.VITE_API_URL}/superusuario/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
   const enlace = document.createElement('a');
   enlace.href = url;
   enlace.download = arch.nombre;
@@ -44,26 +44,23 @@ const descargarArchivo = (arch) => {
 
 const verVistaPrevia = (arch) => {
   const token = localStorage.getItem('token');
-  const url = `${import.meta.env.VITE_API_URL}/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
+  // ✅ Cambiar URL a ruta de superusuario
+  const url = `${import.meta.env.VITE_API_URL}/superusuario/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
   window.open(url, '_blank', 'noopener,noreferrer');
 };
 
 // === FUNCIONES PARA ETIQUETAS ===
 
-// Obtener nombre de etiqueta por ID
 const obtenerNombreEtiqueta = (id) => {
   const etiqueta = etiquetasDisponibles.find(e => e.id === id);
   return etiqueta ? etiqueta.nombre : `Etiqueta ${id}`;
 };
 
-// Abrir selector de etiquetas
 const abrirSelectorEtiquetas = (arch) => {
   archivoEtiquetas.value = arch;
-  // Asegurarse de que sean números
   etiquetasSeleccionadas.value = [...arch.etiquetas].map(id => Number(id));
 };
 
-// Toggle etiqueta seleccionada
 const toggleEtiqueta = (id) => {
   const index = etiquetasSeleccionadas.value.indexOf(id);
   if (index === -1) {
@@ -73,10 +70,10 @@ const toggleEtiqueta = (id) => {
   }
 };
 
-// Guardar etiquetas seleccionadas
+// ✅ Actualizar para usar la nueva store
 const guardarEtiquetas = async () => {
   if (archivoEtiquetas.value) {
-    await almacenamiento.actualizarEtiquetas(
+    await superusuarioStore.actualizarEtiquetas(
       archivoEtiquetas.value.id,
       etiquetasSeleccionadas.value
     );
@@ -84,10 +81,10 @@ const guardarEtiquetas = async () => {
   }
 };
 
-// Eliminar archivo (si quieres añadirlo)
+// ✅ Actualizar para usar la nueva store
 const eliminarArchivo = (arch) => {
-  if (confirm(`¿Eliminar "${arch.nombre}" subido por el usuario ${arch.usuarioId}?`)) {
-    almacenamiento.eliminarArchivo(arch.id);
+  if (confirm(`¿Eliminar "${arch.nombre}" subido por ${arch.personaNombre || `ID:${arch.usuarioId}`}?`)) {
+    superusuarioStore.eliminarArchivo(arch.id);
   }
 };
 </script>
@@ -110,12 +107,12 @@ const eliminarArchivo = (arch) => {
     <!-- Lista de archivos -->
     <section v-else class="px-4 pb-20">
       <div class="text-right mb-4">
-        <strong>Total:</strong> {{ almacenamiento.listaDeArchivos.length }} archivos
+        <strong>Total:</strong> {{ superusuarioStore.listaDeArchivos.length }} archivos
       </div>
 
       <ul class="space-y-3 max-w-5xl mx-auto">
         <li
-          v-for="arch in almacenamiento.listaDeArchivos"
+          v-for="arch in superusuarioStore.listaDeArchivos"
           :key="arch.id"
           class="bg-white p-4 rounded-lg shadow-sm border flex flex-col sm:flex-row items-center justify-between gap-4 transition-all hover:shadow-md"
         >
@@ -130,7 +127,7 @@ const eliminarArchivo = (arch) => {
             <div class="min-w-0 flex-1">
               <p class="font-medium text-gray-800 truncate">{{ arch.nombre }}</p>
               <small class="text-gray-500">
-                Usuario: <strong>{{ arch.personaNombre || `ID:${arch.usuarioId}` }}</strong> · 
+                Usuario: <strong>{{ arch.personaNombre || arch.usuarioNombre || `ID:${arch.usuarioId}` }}</strong> · 
                 {{ new Date(arch.fecha).toLocaleString('es-MX') }}
               </small>
 
@@ -182,7 +179,7 @@ const eliminarArchivo = (arch) => {
         <strong>Archivo:</strong> {{ archivoEtiquetas.nombre }}
       </p>
       <p class="mb-4 text-sm text-gray-600">
-        Usuario: {{ archivoEtiquetas.personaNombre || `ID:${archivoEtiquetas.usuarioId}` }}
+        Usuario: {{ archivoEtiquetas.personaNombre || archivoEtiquetas.usuarioNombre || `ID:${archivoEtiquetas.usuarioId}` }}
       </p>
 
       <div class="space-y-2 max-h-60 overflow-y-auto p-2">

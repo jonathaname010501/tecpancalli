@@ -20,6 +20,7 @@ onMounted(async () => {
 <template>
   <Header variante="normal" />
   <div class="min-h-screen flex flex-col">
+    {{ userStore }}
     <main
       class="flex-grow mx-auto px-[var(--espacio-16)] py-[var(--espacio-24)] w-full max-w-7xl space-y-[var(--espacio-24)]"
     >
