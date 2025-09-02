@@ -8,15 +8,21 @@ import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
 import { ref, onMounted } from "vue";
 
+// Importar etiquetas desde JSON
+import etiquetasDisponibles from "@/assets/data/etiquetas.json";
+
 const authStore = useAuthStore();
 const userStore = useUserStore();
 const almacenamiento = useAlmacenamientoPersonal();
 
 const cargando = ref(true);
 
+// Estados para etiquetas
+const archivoEtiquetas = ref(null); // archivo actual al que se le asignan etiquetas
+const etiquetasSeleccionadas = ref([]); // etiquetas seleccionadas por el usuario (IDs)
+
 onMounted(async () => {
   if (authStore.checkAuth()) {
-    // Cargar todos los archivos (usa el nuevo método)
     await almacenamiento.cargarTodosLosArchivos();
   }
   cargando.value = false;
@@ -40,6 +46,49 @@ const verVistaPrevia = (arch) => {
   const token = localStorage.getItem('token');
   const url = `${import.meta.env.VITE_API_URL}/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
   window.open(url, '_blank', 'noopener,noreferrer');
+};
+
+// === FUNCIONES PARA ETIQUETAS ===
+
+// Obtener nombre de etiqueta por ID
+const obtenerNombreEtiqueta = (id) => {
+  const etiqueta = etiquetasDisponibles.find(e => e.id === id);
+  return etiqueta ? etiqueta.nombre : `Etiqueta ${id}`;
+};
+
+// Abrir selector de etiquetas
+const abrirSelectorEtiquetas = (arch) => {
+  archivoEtiquetas.value = arch;
+  // Asegurarse de que sean números
+  etiquetasSeleccionadas.value = [...arch.etiquetas].map(id => Number(id));
+};
+
+// Toggle etiqueta seleccionada
+const toggleEtiqueta = (id) => {
+  const index = etiquetasSeleccionadas.value.indexOf(id);
+  if (index === -1) {
+    etiquetasSeleccionadas.value.push(id);
+  } else {
+    etiquetasSeleccionadas.value.splice(index, 1);
+  }
+};
+
+// Guardar etiquetas seleccionadas
+const guardarEtiquetas = async () => {
+  if (archivoEtiquetas.value) {
+    await almacenamiento.actualizarEtiquetas(
+      archivoEtiquetas.value.id,
+      etiquetasSeleccionadas.value
+    );
+    archivoEtiquetas.value = null;
+  }
+};
+
+// Eliminar archivo (si quieres añadirlo)
+const eliminarArchivo = (arch) => {
+  if (confirm(`¿Eliminar "${arch.nombre}" subido por el usuario ${arch.usuarioId}?`)) {
+    almacenamiento.eliminarArchivo(arch.id);
+  }
 };
 </script>
 
@@ -81,30 +130,91 @@ const verVistaPrevia = (arch) => {
             <div class="min-w-0 flex-1">
               <p class="font-medium text-gray-800 truncate">{{ arch.nombre }}</p>
               <small class="text-gray-500">
-                Usuario ID: <strong>{{ arch.usuarioId }}</strong> · 
+                Usuario: <strong>{{ arch.personaNombre || `ID:${arch.usuarioId}` }}</strong> · 
                 {{ new Date(arch.fecha).toLocaleString('es-MX') }}
               </small>
-              <div class="mt-1">
-                <code class="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded">
-                  Etiquetas: {{ arch.etiquetas }}
-                </code>
+
+              <!-- Etiquetas visibles con nombres -->
+              <div v-if="arch.etiquetas?.length" class="flex flex-wrap gap-1 mt-2">
+                <span
+                  v-for="id in arch.etiquetas"
+                  :key="id"
+                  class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+                >
+                  {{ obtenerNombreEtiqueta(Number(id)) }}
+                </span>
               </div>
             </div>
           </div>
 
           <!-- Acciones -->
           <div class="flex gap-2 flex-shrink-0">
+            <Boton
+              @click="abrirSelectorEtiquetas(arch)"
+              variante="terciario"
+              tamano="pequeno"
+            >
+              🏷️ Etiquetas
+            </Boton>
             <Boton @click="verVistaPrevia(arch)" variante="terciario" tamano="pequeno">
               Ver
             </Boton>
             <Boton @click="descargarArchivo(arch)" variante="secundario" tamano="pequeno">
               ↓ Descargar
             </Boton>
+            <Boton @click="eliminarArchivo(arch)" variante="peligro" tamano="pequeno">
+              🗑️ Eliminar
+            </Boton>
           </div>
         </li>
       </ul>
     </section>
   </main>
+
+  <!-- Modal para seleccionar etiquetas -->
+  <div
+    v-if="archivoEtiquetas"
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+  >
+    <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+      <h3 class="text-lg font-semibold mb-4">Editar Etiquetas</h3>
+      <p class="mb-2">
+        <strong>Archivo:</strong> {{ archivoEtiquetas.nombre }}
+      </p>
+      <p class="mb-4 text-sm text-gray-600">
+        Usuario: {{ archivoEtiquetas.personaNombre || `ID:${archivoEtiquetas.usuarioId}` }}
+      </p>
+
+      <div class="space-y-2 max-h-60 overflow-y-auto p-2">
+        <label
+          v-for="etiqueta in etiquetasDisponibles"
+          :key="etiqueta.id"
+          class="flex items-center gap-2"
+        >
+          <input
+            type="checkbox"
+            :checked="etiquetasSeleccionadas.includes(etiqueta.id)"
+            @change="toggleEtiqueta(etiqueta.id)"
+            class="form-checkbox"
+          />
+          <span>{{ etiqueta.nombre }}</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-6">
+        <Boton
+          @click="archivoEtiquetas = null"
+          variante="terciario"
+          tamano="pequeno"
+        >
+          Cancelar
+        </Boton>
+        <Boton @click="guardarEtiquetas" variante="primario" tamano="pequeno">
+          Guardar
+        </Boton>
+      </div>
+    </div>
+  </div>
 
   <Footer class="mt-auto" />
 </template>
