@@ -1,29 +1,26 @@
-// main.js
-import { createApp } from 'vue'
-import './index.css'
-import App from './App.vue'
-import router from './router'
-import { createPinia } from 'pinia'
-import { setAuthRouter } from './stores/auth.js' // ✅ Importa la función
-import { configure, defineRule } from 'vee-validate'
-import { required } from '@vee-validate/rules'
+import { createApp } from "vue";
+import "./index.css";
+import App from "./App.vue";
+import router from "./router";
+import { createPinia } from "pinia";
+import { useAuthStore, setAuthRouter } from "@/stores/auth";
+import { configure, defineRule } from "vee-validate";
+import { required } from "@vee-validate/rules";
 
-const pinia = createPinia()
-const app = createApp(App)
+const pinia = createPinia();
+const app = createApp(App);
 
 configure({
   validateOnInput: true,
-  validateOnChange: true
-})
+  validateOnChange: true,
+});
 
-defineRule('required', required)
+defineRule("required", required);
 
-// ✅ Usa los plugins
-app.use(pinia)
-app.use(router)
+app.use(pinia);
+const authStore = useAuthStore();
+authStore.initAuth();
 
-// ✅ Ahora Pinia está activa → inyecta el router
-setAuthRouter(router)
-
-// ✅ Monta la app
-app.mount('#app')
+setAuthRouter(router);
+app.use(router);
+app.mount("#app");

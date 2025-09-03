@@ -97,11 +97,13 @@ const showIconsOnly = computed(() => deviceStore.deviceType === "tablet");
 
         <!-- Logo -->
         <div class="flex justify-center flex-1 md:flex-none md:justify-start">
-          <img
-            src="@/assets/icons/logo-sapci-casasdegobierno.svg"
-            alt="CDMX"
-            class="w-100 max-h-12 object-contain"
-          />
+          <router-link :to="'/'">
+            <img
+              src="@/assets/icons/logo-sapci-casasdegobierno.svg"
+              alt="CDMX"
+              class="w-100 max-h-12 object-contain"
+            />
+          </router-link>
         </div>
 
         <!-- Menú desktop/tablet -->
