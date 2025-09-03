@@ -1,7 +1,8 @@
-import { defineStore } from 'pinia';
-import api from '@/services/api/axios';
+// stores/superusuario.js
+import { defineStore } from "pinia";
+import api from "@/services/api/axios";
 
-export const useSuperUsuarioStore = defineStore('superUsuario', {
+export const useSuperUsuarioStore = defineStore("superUsuario", {
   state: () => ({
     listaDeArchivos: [],
     cargando: false,
@@ -13,8 +14,18 @@ export const useSuperUsuarioStore = defineStore('superUsuario', {
       this.cargando = true;
       this.error = null;
       try {
-        const respuesta = await api.get('/superusuario/archivos');
-        this.listaDeArchivos = respuesta.data;
+        const respuesta = await api.get("/superusuario/archivos");
+        this.listaDeArchivos = respuesta.data.map(archivo => ({
+          id: archivo.id || null,
+          usuarioId: archivo.usuarioId || null,
+          ruta: archivo.ruta || '',
+          tipoMime: archivo.tipoMime || '',
+          etiquetas: Array.isArray(archivo.etiquetas) ? archivo.etiquetas : [],
+          fecha: archivo.fecha || null,
+          nombre: archivo.nombre || `archivo_${archivo.id || 'unknown'}`,
+          idCasa: archivo.idCasa || null,
+          nombrePersona: archivo.nombrePersona || null
+        }));
       } catch (error) {
         this.error = error.response?.data?.mensaje || 'No se pudieron cargar los archivos.';
         console.error('Error al cargar todos los archivos:', error);
@@ -53,7 +64,7 @@ export const useSuperUsuarioStore = defineStore('superUsuario', {
     totalArchivos: (state) => state.listaDeArchivos.length,
     porUsuario: (state) => {
       return state.listaDeArchivos.reduce((acc, arch) => {
-        const usuario = arch.personaNombre || arch.usuarioNombre || `ID:${arch.usuarioId}`;
+        const usuario = arch.nombrePersona || `ID:${arch.usuarioId}`;
         if (!acc[usuario]) acc[usuario] = [];
         acc[usuario].push(arch);
         return acc;

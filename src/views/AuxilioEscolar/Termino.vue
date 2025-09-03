@@ -10,6 +10,7 @@ import gestiones from "@/assets/data/gestiones.json";
 import incidencias from "@/assets/data/incidencias.json";
 import comunicaciones from "@/assets/data/comunicaciones.json";
 import Repeater from "@/components/Repeater.vue";
+import RepeaterSUAC from "@/components/RepeaterSUAC.vue";
 import VueTimepicker from "vue3-timepicker";
 import "vue3-timepicker/dist/VueTimepicker.css";
 
@@ -35,23 +36,22 @@ const handleCoords = (coords) => {
 };
 
 const updateGestionesSelection = (value) => {
-  llegadaStore.formDataTermino.gestionesUrbanas = value; // true/false
+  llegadaStore.formDataTermino.gestionesUrbanas = value;
   if (!value) {
     llegadaStore.formDataTermino.gestiones = [];
   }
 };
 
 const updateIncidenciasSelection = (value) => {
-  llegadaStore.formDataTermino.incidencias = value; // true/false
+  llegadaStore.formDataTermino.incidencias = value;
   if (!value) {
     llegadaStore.formDataTermino.incidentes = [];
   }
 };
 
-// ✅ Actualizar comunicación con personas (convertir a número)
 const toggleComunicacion = (value) => {
   const comunicacion = llegadaStore.formDataTermino.comunicacion;
-  const numValue = Number(value); // ✅ Convertir string a número
+  const numValue = Number(value);
 
   const index = comunicacion.indexOf(numValue);
   if (index === -1) {
@@ -91,10 +91,12 @@ const confirmar = async () => {
     await llegadaStore.registrarTermino();
 
     alert("✅ Registro de término exitoso");
-    router.push("/");
+    router.push("/inicio");
   } catch (error) {
     console.error("Error al registrar término:", error);
-    alert(error.message || "No se pudo registrar el término. Intenta de nuevo.");
+    alert(
+      error.message || "No se pudo registrar el término. Intenta de nuevo."
+    );
   }
 };
 
@@ -176,7 +178,7 @@ onMounted(async () => {
         <div class="space-y-4 mb-8">
           <p class="h2 titulo-2 text-guinda-100">Gestiones urbanas</p>
           <p class="cuerpo-2 text-gris-80">
-            Recuerda capturar correctamente el folio SUAC.
+            Recuerda capturar correctamente el folio SUAC o tus comentarios.
           </p>
           <Field
             v-for="option in options"
@@ -187,7 +189,9 @@ onMounted(async () => {
             v-slot="{ field }"
             @change="updateGestionesSelection(option.value)"
           >
-            <div class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors">
+            <div
+              class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
+            >
               <label class="flex items-center espacio-8 cursor-pointer">
                 <input
                   v-bind="field"
@@ -199,7 +203,7 @@ onMounted(async () => {
             </div>
           </Field>
 
-          <Repeater
+          <RepeaterSUAC
             v-if="llegadaStore.formDataTermino.gestionesUrbanas === 'true'"
             :options="gestiones"
             :allow-duplicates="true"
@@ -222,7 +226,9 @@ onMounted(async () => {
             v-slot="{ field }"
             @change="updateIncidenciasSelection(option.value)"
           >
-            <div class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors">
+            <div
+              class="bg-white border-radio-4 p-4 hover:bg-gris-10 transition-colors"
+            >
               <label class="flex items-center espacio-8 cursor-pointer">
                 <input
                   v-bind="field"
@@ -244,9 +250,12 @@ onMounted(async () => {
 
         <!-- Comunicación con la comunidad -->
         <div class="space-y-4 mb-8">
-          <p class="h2 titulo-2 text-guinda-100">Comunicación con la comunidad</p>
+          <p class="h2 titulo-2 text-guinda-100">
+            Comunicación con la comunidad
+          </p>
           <p class="cuerpo-2 text-gris-80">
-            Selecciona a las personas con las que mantuviste comunicación durante tu jornada.
+            Selecciona a las personas con las que mantuviste comunicación
+            durante tu jornada.
           </p>
           <div class="space-y-2">
             <div
@@ -258,7 +267,11 @@ onMounted(async () => {
                 <input
                   type="checkbox"
                   :value="value"
-                  :checked="llegadaStore.formDataTermino.comunicacion.includes(Number(value))"
+                  :checked="
+                    llegadaStore.formDataTermino.comunicacion.includes(
+                      Number(value)
+                    )
+                  "
                   @change="toggleComunicacion(value)"
                   class="form-checkbox h-5 w-5 text-guinda-100 rounded focus:ring-guinda-100 border-2"
                 />
@@ -281,7 +294,7 @@ onMounted(async () => {
             @click="confirmar"
             :loading="llegadaStore.loading"
           >
-            {{ llegadaStore.loading ? 'Registrando...' : 'Confirmar Registro' }}
+            {{ llegadaStore.loading ? "Registrando..." : "Confirmar Registro" }}
           </Boton>
         </div>
       </div>

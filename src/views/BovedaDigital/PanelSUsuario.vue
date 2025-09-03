@@ -2,17 +2,18 @@
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
-import { useSuperUsuarioStore } from "@/stores/superusuario"; // ✅ Nueva store
+import { useSuperUsuarioStore } from "@/stores/superusuario";
 import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 
-// Importar etiquetas desde JSON
+// Importar etiquetas y casas desde JSON
 import etiquetasDisponibles from "@/assets/data/etiquetas.json";
+import casas from "@/assets/data/delegaciones.json";
 
 const authStore = useAuthStore();
 const userStore = useUserStore();
-const superusuarioStore = useSuperUsuarioStore(); // ✅ Usar nueva store
+const superusuarioStore = useSuperUsuarioStore();
 
 const cargando = ref(true);
 
@@ -20,45 +21,143 @@ const cargando = ref(true);
 const archivoEtiquetas = ref(null);
 const etiquetasSeleccionadas = ref([]);
 
+// Estados para filtros
+const filtroEtiqueta = ref("");
+const filtroCasa = ref("");
+const filtroNombre = ref("");
+const filtroPersona = ref("");
+
+// Computed para filtrar archivos - CORREGIDO
+const archivosFiltrados = computed(() => {
+  return superusuarioStore.listaDeArchivos.filter((archivo) => {
+    // Filtro por nombre de archivo
+    if (filtroNombre.value && archivo.nombre) {
+      if (
+        !archivo.nombre.toLowerCase().includes(filtroNombre.value.toLowerCase())
+      ) {
+        return false;
+      }
+    }
+
+    // Filtro por nombre de persona - MANEJAR undefined
+    if (filtroPersona.value && archivo.nombrePersona) {
+      if (
+        !archivo.nombrePersona
+          .toLowerCase()
+          .includes(filtroPersona.value.toLowerCase())
+      ) {
+        return false;
+      }
+    }
+
+    // Filtro por etiqueta
+    if (filtroEtiqueta.value) {
+      const etiquetaId = parseInt(filtroEtiqueta.value);
+      if (!archivo.etiquetas || !archivo.etiquetas.includes(etiquetaId)) {
+        return false;
+      }
+    }
+
+    // Filtro por casa
+    if (filtroCasa.value) {
+      const casaId = parseInt(filtroCasa.value);
+      if (archivo.idCasa !== casaId) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+});
+
+// Obtener casas únicas de los archivos - CORREGIDO
+const casasUnicas = computed(() => {
+  const casasSet = new Set();
+  const casasMap = new Map();
+
+  superusuarioStore.listaDeArchivos.forEach((archivo) => {
+    const casaId = archivo.idCasa;
+    // Verificar que casaId exista y no sea null/undefined
+    if (casaId && !casasSet.has(casaId)) {
+      casasSet.add(casaId);
+      const casa = casas.find((c) => c.id_casa === casaId);
+      if (casa) {
+        casasMap.set(casaId, casa);
+      } else {
+        // Casa no encontrada en el JSON, crear una entrada genérica
+        casasMap.set(casaId, {
+          id_casa: casaId,
+          nombre_completo: `Casa ${casaId}`,
+        });
+      }
+    }
+  });
+
+  return Array.from(casasMap.values());
+});
+
 onMounted(async () => {
   if (authStore.checkAuth()) {
-    await superusuarioStore.cargarTodosLosArchivos(); // ✅ Usar nueva acción
+    await superusuarioStore.cargarTodosLosArchivos();
   }
   cargando.value = false;
 });
 
-// Acciones - Actualizadas para usar rutas de superusuario
+// Acciones - CORREGIDAS para manejar datos indefinidos
 const descargarArchivo = (arch) => {
-  const token = localStorage.getItem('token');
-  // ✅ Cambiar URL a ruta de superusuario
-  const url = `${import.meta.env.VITE_API_URL}/superusuario/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
-  const enlace = document.createElement('a');
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("No hay sesión activa. Inicia sesión de nuevo.");
+    return;
+  }
+
+  const tokenCodificado = encodeURIComponent(token);
+  const url = `${import.meta.env.VITE_API_URL}/superusuario/archivos/${
+    arch.id
+  }?token=${tokenCodificado}`;
+  const enlace = document.createElement("a");
   enlace.href = url;
-  enlace.download = arch.nombre;
-  enlace.target = '_blank';
-  enlace.rel = 'noopener noreferrer';
+  enlace.download = arch.nombre || `archivo_${arch.id}`;
+  enlace.target = "_blank";
+  enlace.rel = "noopener noreferrer";
   document.body.appendChild(enlace);
   enlace.click();
   document.body.removeChild(enlace);
 };
 
 const verVistaPrevia = (arch) => {
-  const token = localStorage.getItem('token');
-  // ✅ Cambiar URL a ruta de superusuario
-  const url = `${import.meta.env.VITE_API_URL}/superusuario/archivos/${arch.id}?token=${encodeURIComponent(token)}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("No hay sesión activa. Inicia sesión de nuevo.");
+    return;
+  }
+
+  const tokenCodificado = encodeURIComponent(token);
+  const url = `${import.meta.env.VITE_API_URL}/superusuario/archivos/${
+    arch.id
+  }?token=${tokenCodificado}`;
+  window.open(url, "_blank", "noopener,noreferrer");
 };
 
 // === FUNCIONES PARA ETIQUETAS ===
 
+// Manejar datos indefinidos
 const obtenerNombreEtiqueta = (id) => {
-  const etiqueta = etiquetasDisponibles.find(e => e.id === id);
+  if (!id) return "Sin etiqueta";
+  const etiqueta = etiquetasDisponibles.find((e) => e.id === id);
   return etiqueta ? etiqueta.nombre : `Etiqueta ${id}`;
+};
+
+const obtenerNombreCasa = (id) => {
+  if (!id) return 'Sin casa';
+  const casa = casas.find(c => c.id_casa === id);
+  return casa ? casa.nombre_completo : `Casa ${id}`;
 };
 
 const abrirSelectorEtiquetas = (arch) => {
   archivoEtiquetas.value = arch;
-  etiquetasSeleccionadas.value = [...arch.etiquetas].map(id => Number(id));
+  // Manejar caso donde etiquetas puede ser null/undefined
+  etiquetasSeleccionadas.value = (arch.etiquetas || []).map((id) => Number(id));
 };
 
 const toggleEtiqueta = (id) => {
@@ -70,7 +169,6 @@ const toggleEtiqueta = (id) => {
   }
 };
 
-// ✅ Actualizar para usar la nueva store
 const guardarEtiquetas = async () => {
   if (archivoEtiquetas.value) {
     await superusuarioStore.actualizarEtiquetas(
@@ -81,11 +179,21 @@ const guardarEtiquetas = async () => {
   }
 };
 
-// ✅ Actualizar para usar la nueva store
 const eliminarArchivo = (arch) => {
-  if (confirm(`¿Eliminar "${arch.nombre}" subido por ${arch.personaNombre || `ID:${arch.usuarioId}`}?`)) {
+  const nombreMostrar = arch.nombre || `Archivo ID:${arch.id}`;
+  const personaMostrar = arch.nombrePersona || `Usuario ID:${arch.usuarioId}`;
+
+  if (confirm(`¿Eliminar "${nombreMostrar}" subido por ${personaMostrar}?`)) {
     superusuarioStore.eliminarArchivo(arch.id);
   }
+};
+
+// Limpiar filtros
+const limpiarFiltros = () => {
+  filtroEtiqueta.value = "";
+  filtroCasa.value = "";
+  filtroNombre.value = "";
+  filtroPersona.value = "";
 };
 </script>
 
@@ -95,44 +203,158 @@ const eliminarArchivo = (arch) => {
   <main class="min-h-screen bg-gray-50">
     <section class="text-center mx-auto py-8 px-4 max-w-5xl">
       <h2 class="titulo-2 text-guinda-100">Panel de Superusuario</h2>
-      <p class="cuerpo-1 text-gray-600">Acceso directo a todos los archivos almacenados.</p>
+      <p class="cuerpo-1 text-gray-600">
+        Acceso directo a todos los archivos almacenados.
+      </p>
+    </section>
+
+    <!-- Controles de filtro -->
+    <section class="px-4 mb-6">
+      <div class="max-w-5xl mx-auto bg-white p-4 rounded-lg shadow-sm border">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <!-- Filtro por nombre de archivo -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Nombre archivo</label
+            >
+            <input
+              v-model="filtroNombre"
+              type="text"
+              placeholder="Nombre del archivo..."
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+            />
+          </div>
+
+          <!-- Filtro por nombre de persona -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Nombre persona</label
+            >
+            <input
+              v-model="filtroPersona"
+              type="text"
+              placeholder="Nombre de la persona..."
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+            />
+          </div>
+
+          <!-- Filtro por etiqueta -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Etiqueta</label
+            >
+            <select
+              v-model="filtroEtiqueta"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+            >
+              <option value="">Todas</option>
+              <option
+                v-for="etiqueta in etiquetasDisponibles"
+                :key="etiqueta.id"
+                :value="etiqueta.id"
+              >
+                {{ etiqueta.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Filtro por casa -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Casa</label
+            >
+            <select
+              v-model="filtroCasa"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+            >
+              <option value="">Todas</option>
+              <option
+                v-for="casa in casasUnicas"
+                :key="casa.id_casa"
+                :value="casa.id_casa"
+              >
+                {{ casa.nombre_completo }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Botón para limpiar filtros -->
+          <div class="flex items-end">
+            <Boton
+              @click="limpiarFiltros"
+              variante="terciario"
+              tamano="pequeno"
+              class="w-full"
+            >
+              Limpiar
+            </Boton>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Loader -->
     <div v-if="cargando" class="flex flex-col items-center py-16">
-      <div class="w-10 h-10 border-4 border-guinda-100 border-t-transparent rounded-full animate-spin"></div>
+      <div
+        class="w-10 h-10 border-4 border-guinda-100 border-t-transparent rounded-full animate-spin"
+      ></div>
       <p class="mt-4 text-gray-500">Cargando registros...</p>
     </div>
 
     <!-- Lista de archivos -->
     <section v-else class="px-4 pb-20">
-      <div class="text-right mb-4">
-        <strong>Total:</strong> {{ superusuarioStore.listaDeArchivos.length }} archivos
+      <div class="text-right mb-4 max-w-5xl mx-auto">
+        <strong>Total:</strong> {{ archivosFiltrados.length }} archivos
+        <span
+          v-if="
+            superusuarioStore.listaDeArchivos.length !==
+            archivosFiltrados.length
+          "
+        >
+          (filtrados de {{ superusuarioStore.listaDeArchivos.length }})
+        </span>
       </div>
 
       <ul class="space-y-3 max-w-5xl mx-auto">
         <li
-          v-for="arch in superusuarioStore.listaDeArchivos"
+          v-for="arch in archivosFiltrados"
           :key="arch.id"
           class="bg-white p-4 rounded-lg shadow-sm border flex flex-col sm:flex-row items-center justify-between gap-4 transition-all hover:shadow-md"
         >
           <!-- Información -->
           <div class="flex items-center gap-4 min-w-0 flex-1">
-            <div class="flex-shrink-0 w-12 h-12 bg-gray-100 flex items-center justify-center rounded-lg">
-              <span v-if="arch.tipoMime.startsWith('image/')">🖼️</span>
+            <div
+              class="flex-shrink-0 w-12 h-12 bg-gray-100 flex items-center justify-center rounded-lg"
+            >
+              <span v-if="arch.tipoMime && arch.tipoMime.startsWith('image/')"
+                >🖼️</span
+              >
               <span v-else-if="arch.tipoMime === 'application/pdf'">📄</span>
               <span v-else>📁</span>
             </div>
 
             <div class="min-w-0 flex-1">
-              <p class="font-medium text-gray-800 truncate">{{ arch.nombre }}</p>
+              <p class="font-medium text-gray-800 truncate">
+                {{ arch.nombre || `Archivo ID:${arch.id}` }}
+              </p>
               <small class="text-gray-500">
-                Usuario: <strong>{{ arch.personaNombre || arch.usuarioNombre || `ID:${arch.usuarioId}` }}</strong> · 
-                {{ new Date(arch.fecha).toLocaleString('es-MX') }}
+                Persona:
+                <strong>{{
+                  arch.nombrePersona || `Usuario ID:${arch.usuarioId}`
+                }}</strong>
+                · Casa: {{ obtenerNombreCasa(arch.idCasa) }} ·
+                {{
+                  arch.fecha
+                    ? new Date(arch.fecha).toLocaleString("es-MX")
+                    : "Fecha desconocida"
+                }}
               </small>
 
               <!-- Etiquetas visibles con nombres -->
-              <div v-if="arch.etiquetas?.length" class="flex flex-wrap gap-1 mt-2">
+              <div
+                v-if="arch.etiquetas && arch.etiquetas.length"
+                class="flex flex-wrap gap-1 mt-2"
+              >
                 <span
                   v-for="id in arch.etiquetas"
                   :key="id"
@@ -153,16 +375,29 @@ const eliminarArchivo = (arch) => {
             >
               🏷️ Etiquetas
             </Boton>
-            <Boton @click="verVistaPrevia(arch)" variante="terciario" tamano="pequeno">
-              Ver
-            </Boton>
-            <Boton @click="descargarArchivo(arch)" variante="secundario" tamano="pequeno">
+            <Boton
+              @click="descargarArchivo(arch)"
+              variante="secundario"
+              tamano="pequeno"
+            >
               ↓ Descargar
             </Boton>
-            <Boton @click="eliminarArchivo(arch)" variante="peligro" tamano="pequeno">
+            <Boton
+              @click="eliminarArchivo(arch)"
+              variante="peligro"
+              tamano="pequeno"
+            >
               🗑️ Eliminar
             </Boton>
           </div>
+        </li>
+
+        <!-- Mensaje cuando no hay resultados -->
+        <li
+          v-if="archivosFiltrados.length === 0"
+          class="text-center py-8 text-gray-500"
+        >
+          <p>No se encontraron archivos que coincidan con los filtros.</p>
         </li>
       </ul>
     </section>
@@ -176,10 +411,15 @@ const eliminarArchivo = (arch) => {
     <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
       <h3 class="text-lg font-semibold mb-4">Editar Etiquetas</h3>
       <p class="mb-2">
-        <strong>Archivo:</strong> {{ archivoEtiquetas.nombre }}
+        <strong>Archivo:</strong>
+        {{ archivoEtiquetas.nombre || `Archivo ID:${archivoEtiquetas.id}` }}
       </p>
       <p class="mb-4 text-sm text-gray-600">
-        Usuario: {{ archivoEtiquetas.personaNombre || archivoEtiquetas.usuarioNombre || `ID:${archivoEtiquetas.usuarioId}` }}
+        Persona:
+        {{
+          archivoEtiquetas.nombrePersona ||
+          `Usuario ID:${archivoEtiquetas.usuarioId}`
+        }}
       </p>
 
       <div class="space-y-2 max-h-60 overflow-y-auto p-2">
