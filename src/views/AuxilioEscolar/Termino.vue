@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
@@ -28,6 +28,19 @@ const options = [
   { label: "Sí", value: "true" },
   { label: "No", value: "false" },
 ];
+
+// Función para resetear el formulario
+const resetForm = () => {
+  llegadaStore.formDataTermino = {
+    horaTermino: "",
+    ubicacion: null,
+    gestionesUrbanas: null,
+    gestiones: [],
+    incidencias: null,
+    incidentes: [],
+    comunicacion: []
+  };
+};
 
 // Manejo de coordenadas
 const handleCoords = (coords) => {
@@ -61,33 +74,103 @@ const toggleComunicacion = (value) => {
   }
 };
 
-// Confirmar registro de término
+// Confirmar registro de término con validaciones completas
 const confirmar = async () => {
   try {
     const formData = llegadaStore.formDataTermino;
     const hora = formData.horaTermino;
     const horaValor = typeof hora === "string" ? hora : hora?.data?.displayTime;
 
+    // Validación de hora
     if (!horaValor || !horaValor.trim()) {
       alert("Por favor selecciona la hora de salida.");
       return;
     }
 
+    // Validación de ubicación
     if (!formData.ubicacion) {
       alert("No se pudo obtener tu ubicación. Inténtalo de nuevo.");
       return;
     }
 
+    // Validación de gestiones urbanas
     if (formData.gestionesUrbanas === null) {
       alert("Por favor indica si hubo gestiones urbanas.");
       return;
     }
 
+    // Validación de incidencias
     if (formData.incidencias === null) {
       alert("Por favor indica si hubo incidencias.");
       return;
     }
 
+    // Validación de gestiones urbanas - CORREGIDA Y COMPLETA
+    if (formData.gestionesUrbanas === "true") {
+      // Validar que haya al menos una gestión
+      if (!formData.gestiones || formData.gestiones.length === 0) {
+        alert("Debes agregar al menos una gestión urbana.");
+        return;
+      }
+
+      // Validar que cada gestión tenga datos completos
+      const gestionesInvalidas = formData.gestiones.some((gestion) => {
+        // Si tiene folio SUAC activo, debe tener un folio válido
+        if (gestion.tieneFolioSUAC) {
+          if (!gestion.descripcion) {
+            return true; // Falta el folio
+          }
+          // Validar formato del folio SUAC (debe tener al menos 1 dígito)
+          const folioRegex = /^SUAC-[0-9]{1,16}$/;
+          if (!folioRegex.test(gestion.descripcion)) {
+            return true; // Formato inválido
+          }
+        }
+        // Si no tiene folio SUAC activo, está bien que no tenga descripción
+        // No hay validación adicional necesaria
+        return false;
+      });
+
+      if (gestionesInvalidas) {
+        alert(
+          "Todas las gestiones con folio SUAC deben tener un folio válido (formato: SUAC-<1 a 16 dígitos>)."
+        );
+        return;
+      }
+    }
+
+    // Validaciones condicionales para incidencias
+    if (formData.incidencias === "true") {
+      // Validar que haya al menos una incidencia
+      if (!formData.incidentes || formData.incidentes.length === 0) {
+        alert("Debes agregar al menos una incidencia.");
+        return;
+      }
+
+      // Validar que cada incidencia tenga tipo y descripción
+      const incidenciasInvalidas = formData.incidentes.some((incidente) => {
+        return (
+          !incidente.tipo ||
+          !incidente.descripcion ||
+          incidente.descripcion.trim() === ""
+        );
+      });
+
+      if (incidenciasInvalidas) {
+        alert("Todas las incidencias deben tener un tipo y una descripción.");
+        return;
+      }
+    }
+
+    // Debug: Mostrar qué datos se van a enviar
+    console.log("📤 Datos a enviar:", {
+      gestiones: formData.gestiones,
+      incidentes: formData.incidentes,
+      tiene_gestiones: formData.gestionesUrbanas === "true",
+      tiene_incidencias: formData.incidencias === "true"
+    });
+
+    // Si todas las validaciones pasan, registrar el término
     await llegadaStore.registrarTermino();
 
     alert("✅ Registro de término exitoso");
@@ -103,6 +186,9 @@ const confirmar = async () => {
 // Verificar estado al montar
 onMounted(async () => {
   try {
+    // Resetear el formulario cada vez que se carga la página
+    resetForm();
+
     // Asegurar datos del usuario
     if (!userStore.id_escuela) {
       await userStore.fetchSchoolData();
@@ -208,6 +294,7 @@ onMounted(async () => {
             :options="gestiones"
             :allow-duplicates="true"
             v-model="llegadaStore.formDataTermino.gestiones"
+            ref="gestionesRef"
           />
         </div>
 
@@ -245,6 +332,7 @@ onMounted(async () => {
             :options="incidencias"
             :allow-duplicates="false"
             v-model="llegadaStore.formDataTermino.incidentes"
+            ref="incidenciasRef"
           />
         </div>
 

@@ -19,25 +19,52 @@ const items = ref(props.modelValue?.length
   : [{ tipo: '', tieneFolioSUAC: false, folioSUAC: '' }]
 );
 
-watch(items, (newItems) => {
-  // ✅ Solo enviar items con tipo y folio válido (si se requiere)
-  const filteredItems = newItems
-    .filter(item => item.tipo)
-    .map(item => ({
-      tipo: item.tipo,
-      descripcion: item.tieneFolioSUAC ? item.folioSUAC : '', // Solo folio si está activo, sino vacío
-      tieneFolioSUAC: item.tieneFolioSUAC
-    }));
-  
-  emit('update:modelValue', filteredItems);
-}, { deep: true });
-
 // Validación del formato del folio SUAC
 const isValidFolio = (folio) => {
   if (!folio) return false;
   const regex = /^SUAC-\d{1,16}$/;
   return regex.test(folio);
 };
+
+// Validación completa de items
+const validateItems = (itemsToValidate) => {
+  return itemsToValidate.filter(item => {
+    // Si no hay tipo, no incluir
+    if (!item.tipo) return false;
+    
+    // Si tiene folio activo, debe tener folio válido
+    if (item.tieneFolioSUAC) {
+      return item.folioSUAC && isValidFolio(item.folioSUAC);
+    }
+    
+    // Si no tiene folio activo, es válido (puede ir sin descripción según tu regla)
+    return true;
+  }).map(item => ({
+    tipo: item.tipo,
+    descripcion: item.tieneFolioSUAC ? item.folioSUAC : '',
+    tieneFolioSUAC: item.tieneFolioSUAC
+  }));
+};
+
+watch(items, (newItems) => {
+  const validItems = validateItems(newItems);
+  emit('update:modelValue', validItems);
+}, { deep: true });
+
+// Exponer método de validación para el padre
+defineExpose({
+  hasErrors: () => {
+    return items.value.some(item => {
+      if (!item.tipo) return false; // No validar items sin tipo
+      
+      if (item.tieneFolioSUAC) {
+        return !item.folioSUAC || !isValidFolio(item.folioSUAC);
+      }
+      return false;
+    });
+  },
+  getItems: () => items.value
+});
 </script>
 
 <template>

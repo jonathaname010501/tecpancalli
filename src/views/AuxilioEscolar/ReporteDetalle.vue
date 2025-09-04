@@ -165,6 +165,16 @@ const regresar = () => {
               </div>
             </div>
 
+            <!-- Mapa - AGREGADO PARA TÉRMINO -->
+            <div v-if="store.detalle.latitud && store.detalle.longitud">
+              <h3 class="cuerpo-1 text-gris-100 font-medium mb-3">Ubicación</h3>
+              <GeoLocalizacion
+                :lat="parseFloat(store.detalle.latitud)"
+                :lng="parseFloat(store.detalle.longitud)"
+                modo="visualizacion"
+              />
+            </div>
+
             <!-- Gestiones Urbanas -->
             <div
               v-if="
@@ -351,6 +361,7 @@ const regresar = () => {
     <Footer />
   </div>
 </template>
+
 <style>
 /* ===== LLEGADA (Verde) ===== */
 .bg-verde-5 {

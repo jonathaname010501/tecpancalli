@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
-import Boton from './Boton.vue'; // Asegúrate de que la ruta sea correcta
+import Boton from './Boton.vue';
 
 const props = defineProps({
   options: Object,
@@ -12,9 +12,29 @@ const emit = defineEmits(['update:modelValue']);
 
 const items = ref(props.modelValue?.length ? [...props.modelValue] : [{ tipo: '', descripcion: '' }]);
 
+// Validación completa de items
+const validateItems = (itemsToValidate) => {
+  return itemsToValidate.filter(item => {
+    // Debe tener tipo y descripción
+    return item.tipo && item.descripcion && item.descripcion.trim() !== '';
+  });
+};
+
 watch(items, (newItems) => {
-  emit('update:modelValue', newItems.filter(item => item.tipo));
+  const validItems = validateItems(newItems);
+  emit('update:modelValue', validItems);
 }, { deep: true });
+
+// Exponer método de validación para el padre
+defineExpose({
+  hasErrors: () => {
+    return items.value.some(item => {
+      if (!item.tipo) return false; // No validar items sin tipo
+      return !item.descripcion || item.descripcion.trim() === '';
+    });
+  },
+  getItems: () => items.value
+});
 </script>
 
 <template>

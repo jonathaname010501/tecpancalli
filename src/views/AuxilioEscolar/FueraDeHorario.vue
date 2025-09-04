@@ -6,6 +6,7 @@ import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 import gestiones from "@/assets/data/gestiones.json";
 import incidencias from "@/assets/data/incidencias.json";
+import RepeaterSUAC from "@/components/RepeaterSUAC.vue";
 import Repeater from "@/components/Repeater.vue";
 import { useLlegadaStore } from "@/stores/auxEsc";
 import { useUserStore } from "@/stores/persona";
@@ -22,6 +23,19 @@ const options = [
   { label: "No", value: "false" },
 ];
 
+// Función para resetear el formulario
+const resetForm = () => {
+  llegadaStore.formDataTermino = {
+    gestionesUrbanas: null,
+    incidencias: null,
+    gestiones: [],
+    incidentes: [],
+    comunicacion: [],
+    ubicacion: null,
+    horaTermino: ""
+  };
+};
+
 // Confirmar registro
 const confirmar = async () => {
   try {
@@ -37,6 +51,66 @@ const confirmar = async () => {
       return;
     }
 
+    // Validación: al menos una gestión o incidencia debe estar marcada como "sí"
+    if (formData.gestionesUrbanas === "false" && formData.incidencias === "false") {
+      alert("Debes indicar al menos una gestión urbana o una incidencia.");
+      return;
+    }
+
+    // Validaciones para gestiones urbanas (usando las mismas reglas que término)
+    if (formData.gestionesUrbanas === "true") {
+      if (!formData.gestiones || formData.gestiones.length === 0) {
+        alert("Debes agregar al menos una gestión urbana.");
+        return;
+      }
+
+      // Validar que cada gestión tenga datos completos (mismas reglas que término)
+      const gestionesInvalidas = formData.gestiones.some((gestion) => {
+        // Si tiene folio SUAC activo, debe tener un folio válido
+        if (gestion.tieneFolioSUAC) {
+          if (!gestion.descripcion) {
+            return true; // Falta el folio
+          }
+          // Validar formato del folio SUAC (debe tener al menos 1 dígito)
+          const folioRegex = /^SUAC-[0-9]{1,16}$/;
+          if (!folioRegex.test(gestion.descripcion)) {
+            return true; // Formato inválido
+          }
+        }
+        // Si no tiene folio SUAC activo, está bien que no tenga descripción
+        return false;
+      });
+
+      if (gestionesInvalidas) {
+        alert(
+          "Todas las gestiones con folio SUAC deben tener un folio válido (formato: SUAC-<1 a 16 dígitos>)."
+        );
+        return;
+      }
+    }
+
+    // Validaciones para incidencias (usando las mismas reglas que término)
+    if (formData.incidencias === "true") {
+      if (!formData.incidentes || formData.incidentes.length === 0) {
+        alert("Debes agregar al menos una incidencia.");
+        return;
+      }
+
+      // Validar que cada incidencia tenga tipo y descripción (mismas reglas que término)
+      const incidenciasInvalidas = formData.incidentes.some((incidente) => {
+        return (
+          !incidente.tipo ||
+          !incidente.descripcion ||
+          incidente.descripcion.trim() === ""
+        );
+      });
+
+      if (incidenciasInvalidas) {
+        alert("Todas las incidencias deben tener un tipo y una descripción.");
+        return;
+      }
+    }
+
     await llegadaStore.registrarFueraDeHorario();
 
     alert("✅ Reporte fuera de horario registrado");
@@ -50,6 +124,9 @@ const confirmar = async () => {
 // Verificar estado al montar
 onMounted(async () => {
   try {
+    // Resetear el formulario cada vez que se carga la página
+    resetForm();
+
     if (!userStore.id_escuela) {
       await userStore.fetchSchoolData();
     }
@@ -93,7 +170,7 @@ onMounted(async () => {
         <div class="space-y-4 mb-8">
           <p class="h2 titulo-2 text-guinda-100">Gestiones urbanas</p>
           <p class="cuerpo-2 text-gris-80">
-            Recuerda capturar correctamente el folio SUAC que hayas generado.
+            Recuerda capturar correctamente el folio SUAC o tus comentarios.
           </p>
           <div
             v-for="option in options"
@@ -112,7 +189,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <Repeater
+        <RepeaterSUAC
           v-if="llegadaStore.formDataTermino.gestionesUrbanas === 'true'"
           :options="gestiones"
           :allow-duplicates="true"
