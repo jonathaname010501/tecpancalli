@@ -5,7 +5,7 @@ import Boton from "@/components/Boton.vue";
 import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
 import { useAlmacenamientoPersonal } from "@/stores/almacenamiento";
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 
 // Importar etiquetas desde JSON
 import etiquetasDisponibles from "@/assets/data/etiquetas.json";
@@ -20,6 +20,10 @@ const inputRef = ref(null);
 // Estados para etiquetas
 const archivoEtiquetas = ref(null); // archivo actual al que se le asignan etiquetas
 const etiquetasSeleccionadas = ref([]); // etiquetas seleccionadas por el usuario (IDs)
+
+// Estados para ordenamiento
+const ordenActual = ref('fecha'); // 'nombre', 'fecha', 'tipo'
+const direccionOrden = ref('desc'); // 'asc' o 'desc'
 
 onMounted(async () => {
   if (authStore.checkAuth()) {
@@ -129,6 +133,58 @@ const guardarEtiquetas = async () => {
     archivoEtiquetas.value = null;
   }
 };
+
+// === FUNCIONES DE ORDENAMIENTO ===
+
+const cambiarOrden = (campo) => {
+  if (ordenActual.value === campo) {
+    // Si es el mismo campo, cambiar dirección
+    direccionOrden.value = direccionOrden.value === 'asc' ? 'desc' : 'asc';
+  } else {
+    // Si es diferente campo, establecer ascendente por defecto
+    ordenActual.value = campo;
+    direccionOrden.value = 'asc';
+  }
+};
+
+const obtenerIconoOrden = (campo) => {
+  if (ordenActual.value !== campo) return '↕️';
+  return direccionOrden.value === 'asc' ? '↑' : '↓';
+};
+
+// Computed para archivos ordenados
+const archivosOrdenados = computed(() => {
+  if (!almacenamiento.listaDeArchivos) return [];
+  
+  return [...almacenamiento.listaDeArchivos].sort((a, b) => {
+    let valorA, valorB;
+    
+    switch (ordenActual.value) {
+      case 'nombre':
+        valorA = a.nombre?.toLowerCase() || '';
+        valorB = b.nombre?.toLowerCase() || '';
+        break;
+      case 'fecha':
+        valorA = new Date(a.fecha);
+        valorB = new Date(b.fecha);
+        break;
+      case 'tipo':
+        valorA = a.tipoMime?.toLowerCase() || '';
+        valorB = b.tipoMime?.toLowerCase() || '';
+        break;
+      default:
+        return 0;
+    }
+    
+    if (valorA < valorB) {
+      return direccionOrden.value === 'asc' ? -1 : 1;
+    }
+    if (valorA > valorB) {
+      return direccionOrden.value === 'asc' ? 1 : -1;
+    }
+    return 0;
+  });
+});
 </script>
 
 <template>
@@ -164,6 +220,39 @@ const guardarEtiquetas = async () => {
       />
     </section>
 
+    <!-- Controles de ordenamiento -->
+    <section v-if="almacenamiento.listaDeArchivos.length > 0" class="px-4 mb-4">
+      <div class="max-w-3xl mx-auto bg-white p-3 rounded-lg shadow-sm border">
+        <div class="flex flex-wrap gap-2 items-center">
+          <span class="text-sm font-medium text-gray-700">Ordenar por:</span>
+          <Boton
+            @click="cambiarOrden('nombre')"
+            variante="terciario"
+            tamano="pequeno"
+            class="flex items-center gap-1"
+          >
+            Nombre {{ obtenerIconoOrden('nombre') }}
+          </Boton>
+          <Boton
+            @click="cambiarOrden('fecha')"
+            variante="terciario"
+            tamano="pequeno"
+            class="flex items-center gap-1"
+          >
+            Fecha {{ obtenerIconoOrden('fecha') }}
+          </Boton>
+          <Boton
+            @click="cambiarOrden('tipo')"
+            variante="terciario"
+            tamano="pequeno"
+            class="flex items-center gap-1"
+          >
+            Tipo {{ obtenerIconoOrden('tipo') }}
+          </Boton>
+        </div>
+      </div>
+    </section>
+
     <!-- Loader -->
     <div v-if="cargando" class="flex flex-col items-center py-16">
       <div
@@ -185,81 +274,87 @@ const guardarEtiquetas = async () => {
       <!-- Lista responsiva -->
       <ul class="space-y-3 max-w-3xl mx-auto">
         <li
-          v-for="arch in almacenamiento.listaDeArchivos"
+          v-for="arch in archivosOrdenados"
           :key="arch.id"
-          class="bg-white p-4 rounded-lg shadow-sm border flex flex-col sm:flex-row items-center justify-between gap-4 transition-all hover:shadow-md hover:bg-gray-50"
+          class="bg-white p-4 rounded-lg shadow-sm border transition-all hover:shadow-md hover:bg-gray-50"
         >
-          <!-- Información del archivo -->
-          <div class="flex items-center gap-4 min-w-0 flex-1">
-            <!-- Ícono -->
-            <div
-              class="flex-shrink-0 w-12 h-12 bg-gray-100 flex items-center justify-center rounded-lg"
-            >
-              <span v-if="arch.tipoMime.startsWith('image/')">🖼️</span>
-              <span v-else-if="arch.tipoMime === 'application/pdf'">📄</span>
-              <span v-else>📁</span>
-            </div>
-
-            <!-- Nombre, fecha y etiquetas -->
-            <div class="min-w-0 flex-1">
-              <p
-                class="font-medium text-gray-800 truncate"
-                :title="arch.nombre"
-              >
-                {{ arch.nombre }}
-              </p>
-              <small class="text-gray-500">
-                Subido el
-                {{
-                  new Date(arch.fecha).toLocaleDateString("es-MX", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                }}
-              </small>
-
-              <!-- Etiquetas visibles -->
+          <!-- Contenedor principal con layout responsivo -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <!-- Información del archivo -->
+            <div class="flex items-start gap-4 min-w-0 flex-1">
+              <!-- Ícono -->
               <div
-                v-if="arch.etiquetas?.length"
-                class="flex flex-wrap gap-1 mt-2"
+                class="flex-shrink-0 w-12 h-12 bg-gray-100 flex items-center justify-center rounded-lg mt-1"
               >
-                <span
-                  v-for="id in arch.etiquetas"
-                  :key="id"
-                  class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+                <span v-if="arch.tipoMime.startsWith('image/')">🖼️</span>
+                <span v-else-if="arch.tipoMime === 'application/pdf'">📄</span>
+                <span v-else>📁</span>
+              </div>
+
+              <!-- Nombre, fecha y etiquetas -->
+              <div class="min-w-0 flex-1">
+                <p
+                  class="font-medium text-gray-800 truncate"
+                  :title="arch.nombre"
                 >
-                  {{ obtenerNombreEtiqueta(Number(id)) }}
-                </span>
+                  {{ arch.nombre }}
+                </p>
+                <small class="text-gray-500">
+                  Subido el
+                  {{
+                    new Date(arch.fecha).toLocaleDateString("es-MX", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })
+                  }}
+                </small>
+
+                <!-- Etiquetas visibles -->
+                <div
+                  v-if="arch.etiquetas?.length"
+                  class="flex flex-wrap gap-1 mt-2"
+                >
+                  <span
+                    v-for="id in arch.etiquetas"
+                    :key="id"
+                    class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+                  >
+                    {{ obtenerNombreEtiqueta(Number(id)) }}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Acciones -->
-          <div class="flex gap-2 flex-shrink-0 w-full sm:w-auto">
-            <Boton
-              @click="abrirSelectorEtiquetas(arch)"
-              variante="terciario"
-              tamano="pequeno"
-            >
-              🏷️ Etiquetas
-            </Boton>
-            <Boton
-              @click="descargarArchivo(arch)"
-              variante="secundario"
-              tamano="pequeno"
-              title="Descargar archivo"
-            >
-              Descargar
-            </Boton>
-            <Boton
-              @click="eliminarArchivo(arch)"
-              variante="peligro"
-              tamano="pequeno"
-              title="Eliminar archivo"
-            >
-              Eliminar
-            </Boton>
+            <!-- Acciones - en móvil abajo, en desktop a la derecha -->
+            <div class="flex sm:justify-end gap-2 flex-shrink-0 w-full sm:w-auto">
+              <Boton
+                @click="abrirSelectorEtiquetas(arch)"
+                variante="terciario"
+                tamano="pequeno"
+                class="flex-1 sm:flex-none"
+              >
+                🏷️ Etiquetas
+              </Boton>
+              <Boton
+                @click="descargarArchivo(arch)"
+                variante="secundario"
+                tamano="pequeno"
+                title="Descargar archivo"
+                class="flex-1 sm:flex-none"
+              >
+                Descargar
+              </Boton>
+              <Boton
+                @click="eliminarArchivo(arch)"
+                variante="peligro"
+                tamano="pequeno"
+                title="Eliminar archivo"
+                class="flex-1 sm:flex-none"
+              >
+                Eliminar
+              </Boton>
+            </div>
           </div>
         </li>
       </ul>

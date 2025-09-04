@@ -44,8 +44,31 @@ onMounted(async () => {
 
 const puedeVerForms = computed(() => userStore.forms?.length > 0);
 const puedeVerVistas = computed(() => userStore.vist?.length > 0);
-const puedeVerBoveda = computed(() => userStore.vist.includes(3));
-const bovedaSUser = computed(() => userStore.vist.includes(4));
+
+const puedeVerAuxilioEscolar = computed(() => {
+  const permisosAuxilioEscolarVistas = [1, 2];
+  const permisosAuxilioEscolarForms = [1, 2, 3];
+  
+  const tieneVistas = userStore.vist?.some(id => permisosAuxilioEscolarVistas.includes(id));
+  const tieneForms = userStore.forms?.some(id => permisosAuxilioEscolarForms.includes(id));
+  
+  return tieneVistas || tieneForms;
+});
+
+const puedeVerBoveda = computed(() => {
+  const permisosBoveda = [3];
+  return userStore.vist?.some(id => permisosBoveda.includes(id));
+});
+
+
+const bovedaSUser = computed(() => {
+  const permisosBovedaSuper = [4];
+  return userStore.vist?.some(id => permisosBovedaSuper.includes(id));
+});
+
+const tieneAccesoAProgramas = computed(() => {
+  return puedeVerAuxilioEscolar.value || puedeVerBoveda.value;
+});
 </script>
 
 <template>
@@ -60,15 +83,13 @@ const bovedaSUser = computed(() => userStore.vist.includes(4));
       </h2>
     </section>
 
-    <!-- Solo renderiza cuando no está cargando -->
     <section v-if="!cargando">
-      <section v-if="puedeVerForms || puedeVerVistas">
+      <section v-if="puedeVerAuxilioEscolar">
         <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
           Programas
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
-
             <ProgramaCard
               to="/auxilio-escolar/auxescinicio"
               :imagen-fondo="portada1"
@@ -77,32 +98,41 @@ const bovedaSUser = computed(() => userStore.vist.includes(4));
             />
           </div>
         </div>
-
       </section>
-      <!-- Vista a Boveda Digital -->
+
       <section v-if="puedeVerBoveda">
         <h2 class="titulo-2 mx-auto text-dorado-100 text-center">
           Otros
         </h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
-
             <ProgramaCard
               to="/boveda"
-              titulo="Bóveda Dígital"
+              titulo="Bóveda Digital"
               descripcion="Guarda archivos de forma centralizada."
             />
-            <ProgramaCard v-if="bovedaSUser"
+            <ProgramaCard 
+              v-if="bovedaSUser"
               to="/bovedasusuario"
-              titulo="Bóveda Dígital: Super Usuario"
+              titulo="Bóveda Digital: Super Usuario"
               descripcion="Consulta los archivos guardados."
             />
           </div>
         </div>
       </section>
       
+      <section v-if="!puedeVerAuxilioEscolar && !puedeVerBoveda" class="text-center py-10">
+        <div class="max-w-2xl mx-auto">
+          <h3 class="titulo-3 text-guinda-100 mb-4">No tienes programas asignados</h3>
+          <p class="text-gray-600">
+            Actualmente no tienes acceso a ningún programa. Contacta con el administrador del sistema 
+            para que te asigne los permisos necesarios.
+          </p>
+        </div>
+      </section>
     </section>
-    <!-- Opcional: Muestra un loader mientras carga -->
+
+    <!-- Loader -->
     <div v-else class="flex justify-center py-10">
       <p>Cargando programas...</p>
     </div>
