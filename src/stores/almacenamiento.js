@@ -36,7 +36,6 @@ export const useAlmacenamientoPersonal = defineStore("almacenamientoPersonal", {
       });
 
       try {
-        // ✅ Usa `api`
         const respuesta = await api.post("/archivos/subir", datosFormulario, {
           headers: { "Content-Type": "multipart/form-data" },
         });
@@ -85,6 +84,7 @@ export const useAlmacenamientoPersonal = defineStore("almacenamientoPersonal", {
         console.error("Error al actualizar etiquetas:", error);
       }
     },
+
     async cargarTodosLosArchivos() {
       this.cargando = true;
       this.error = null;
@@ -100,6 +100,29 @@ export const useAlmacenamientoPersonal = defineStore("almacenamientoPersonal", {
         this.cargando = false;
       }
     },
+
+    // ✅ Nueva función de descarga
+    async descargarArchivo(arch) {
+      this.error = null;
+      try {
+        const respuesta = await api.get(`/archivos/${arch.id}`, {
+          responseType: 'blob'
+        });
+
+        // Crear y descargar el archivo
+        const url = window.URL.createObjectURL(new Blob([respuesta.data]));
+        const enlace = document.createElement("a");
+        enlace.href = url;
+        enlace.setAttribute("download", arch.nombre);
+        document.body.appendChild(enlace);
+        enlace.click();
+        document.body.removeChild(enlace);
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        this.error = "No se pudo descargar el archivo.";
+        console.error("Error al descargar:", error);
+      }
+    }
   },
 
   getters: {

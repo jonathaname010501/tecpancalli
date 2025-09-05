@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import Boton from "@/components/Boton.vue";
@@ -15,6 +15,7 @@ const errorMessage = ref("");
 const router = useRouter();
 const authStore = useAuthStore();
 const showPassword = ref(false);
+const formContainer = ref(null);
 
 const submitLogin = async () => {
   isLoading.value = true;
@@ -30,12 +31,40 @@ const submitLogin = async () => {
     isLoading.value = false;
   }
 };
+
+// ✅ Centrar el foco en el formulario al cargar
+onMounted(() => {
+  // Limpiar cualquier estado de error
+  errorMessage.value = "";
+  isLoading.value = false;
+  
+  // Centrar el foco en el primer campo del formulario
+  nextTick(() => {
+    const firstInput = formContainer.value?.querySelector('input');
+    if (firstInput) {
+      firstInput.focus();
+    }
+    
+    // Opcional: hacer scroll al contenedor del formulario
+    formContainer.value?.scrollIntoView({ 
+      behavior: 'smooth', 
+      block: 'center' 
+    });
+  });
+});
+
+import { nextTick } from 'vue';
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col">
     <main class="flex-grow flex items-center justify-center p-4">
-      <div class="bg-marfil p-6 rounded-lg shadow-md w-full max-w-md">
+      <!-- ✅ Agregamos la referencia al contenedor -->
+      <div 
+        ref="formContainer"
+        class="bg-marfil p-6 rounded-lg shadow-md w-full max-w-md"
+        tabindex="-1"
+      >
         <div class="container p-1 mb-3">
           <img
             src="/src//assets//icons/logo-sapci-casasdegobierno.svg"

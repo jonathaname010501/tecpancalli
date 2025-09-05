@@ -64,25 +64,9 @@ const eliminarArchivo = (arch) => {
   }
 };
 
+// ✅ Usar la función de descarga de la store
 const descargarArchivo = (arch) => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    alert("No hay sesión activa. Inicia sesión de nuevo.");
-    return;
-  }
-
-  const url = `${import.meta.env.VITE_API_URL}/archivos/${
-    arch.id
-  }?token=${encodeURIComponent(token)}`;
-
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = arch.nombre;
-  enlace.target = "_blank";
-  enlace.rel = "noopener noreferrer";
-  document.body.appendChild(enlace);
-  enlace.click();
-  document.body.removeChild(enlace);
+  almacenamiento.descargarArchivo(arch);
 };
 
 const verVistaPrevia = (arch) => {

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useDeviceStore } from "@/stores/vistaDispositivo";
@@ -25,7 +25,19 @@ onMounted(async () => {
     await userStore.fetchModules();
     await userStore.fetchSchoolData();
   }
+  // Resetear overflow al cargar
+  resetBodyOverflow();
 });
+
+// Resetear overflow cuando el componente se destruye
+onUnmounted(() => {
+  resetBodyOverflow();
+});
+
+// Función para resetear el overflow del body
+const resetBodyOverflow = () => {
+  document.body.style.overflow = "auto";
+};
 
 const puedeVerForms = computed(() => userStore.forms?.length > 0);
 const puedeVerVistas = computed(() => userStore.vist?.length > 0);
@@ -50,12 +62,20 @@ const logoutIcon =
 
 const toggleMenu = () => {
   isMenuOpen.value = !isMenuOpen.value;
+  // Mejor manejo del overflow
   document.body.style.overflow = isMenuOpen.value ? "hidden" : "auto";
+};
+
+// Cerrar menú y resetear overflow
+const closeMenu = () => {
+  isMenuOpen.value = false;
+  document.body.style.overflow = "auto";
 };
 
 const handleLogout = async () => {
   try {
     await authStore.logout();
+    closeMenu(); // Cerrar menú al hacer logout
     router.push("/inicio-sesion");
   } catch (error) {
     console.error("Error al cerrar sesión:", error);
@@ -180,7 +200,7 @@ const showIconsOnly = computed(() => deviceStore.deviceType === "tablet");
       >
         <div v-if="isMenuOpen" class="fixed inset-0 z-50 flex">
           <!-- Backdrop -->
-          <div class="absolute inset-0 bg-black/50" @click="toggleMenu"></div>
+          <div class="absolute inset-0 bg-black/50" @click="closeMenu"></div>
 
           <!-- Panel lateral -->
           <div
@@ -195,7 +215,7 @@ const showIconsOnly = computed(() => deviceStore.deviceType === "tablet");
                 class="h-10"
               />
               <button
-                @click="toggleMenu"
+                @click="closeMenu"
                 class="text-gris-100 text-2xl hover:text-guinda-100 transition-colors"
               >
                 ✕
@@ -207,7 +227,7 @@ const showIconsOnly = computed(() => deviceStore.deviceType === "tablet");
                 <li v-for="item in menuItems" :key="item.name">
                   <router-link
                     :to="item.path"
-                    @click="toggleMenu"
+                    @click="closeMenu"
                     class="flex items-center gap-4 titulo-2 text-gris-100 py-3 px-4 rounded-lg hover:bg-dorado-50 transition-colors"
                   >
                     <svg

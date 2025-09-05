@@ -1,13 +1,26 @@
 @import "./styles/theme.css";
 
-/* 
+/* MANUAL DE IDENTIDAD GRÁFICA INSTITUCIONAL - CDMX 2024-2030 */
 
-  Estilos según el Manual de Identidad Gráfica Institucional de la Ciudad de México para el
-  periodo 2024 - 2030.
+/* FUENTES - CABIN (Títulos) & ROBOTO (Contenidos) */
 
-*/
+/* Cabin - Títulos */
 
-/* Cabin, para titulos. */
+/* Mejora el scroll en móviles */
+html {
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
+}
+
+/* Previene el zoom no deseado */
+* {
+  touch-action: manipulation;
+}
+
 @font-face {
   font-family: "Cabin";
   src: url("../src/assets/fonts/Cabin-Regular.ttf") format("truetype");
@@ -36,7 +49,7 @@
   font-style: normal;
 }
 
-/* Roboto, para contenidos. */
+/* Roboto - Contenidos */
 
 @font-face {
   font-family: "Roboto";
@@ -52,36 +65,31 @@
   font-style: normal;
 }
 
-/*  
-
-  Elementos esteticos no cubiertos por otros elementos.
-
-*/
+/* ELEMENTOS ESTÉTICOS ESPECÍFICOS */
 
 footer {
-  border-top: 0.5em solid var(--dorado-100);
+  border-top: 0.5em solid var(--color-dorado-100);
 }
 
-/* 
-
-  Capa de titulos y utilidades.
-
-*/
+/* UTILIDADES Y CLASES DE TEXTO */
 
 @layer {
-  /* Títulos */
+  /* TÍTULOS */
+  
   .titulo-1 {
     font-family: var(--font-titulo);
     font-weight: 700;
     font-size: var(--titulo-1-size);
     line-height: var(--titulo-1-leading);
   }
+  
   .titulo-2 {
     font-family: var(--font-titulo);
     font-weight: 600;
     font-size: var(--titulo-2-size);
     line-height: var(--titulo-2-leading);
   }
+  
   .titulo-3 {
     font-family: var(--font-titulo);
     font-weight: 500;
@@ -89,63 +97,74 @@ footer {
     line-height: var(--titulo-3-leading);
   }
 
-  /* Subtítulos */
+  /* SUBTÍTULOS */
+  
   .subtitulo-1 {
     font-family: var(--font-titulo);
     font-weight: 600;
     font-size: var(--subtitulo-1-size);
     line-height: var(--subtitulo-1-leading);
   }
+  
   .subtitulo-2, .subtitulo-3 {
     font-family: var(--font-titulo);
     font-weight: 400;
   }
+  
   .subtitulo-2 {
     font-size: var(--subtitulo-2-size);
     line-height: var(--subtitulo-2-leading);
   }
+  
   .subtitulo-3 {
     font-size: var(--subtitulo-3-size);
     line-height: var(--subtitulo-3-leading);
   }
+  
   .subtitulo-4 {
     font-family: var(--font-titulo);
     font-weight: 700;
     font-size: var(--subtitulo-4-size);
     line-height: var(--subtitulo-4-leading);
   }
+  
   .subtitulo-5 {
     font-family: var(--font-titulo);
     font-weight: 500;
-    font-size: var(--subtitulo-3-size);
-    line-height: var(--subtitulo-3-leading);
+    font-size: var(--subtitulo-5-size);
+    line-height: var(--subtitulo-5-leading);
   }
 
-  /* Cuerpo */
+  /* CUERPO DE TEXTO */
+  
   .cuerpo-1 {
     font-family: var(--font-contenido);
     font-weight: 400;
     font-size: var(--cuerpo-1-size);
     line-height: var(--cuerpo-1-leading);
   }
+  
   .cuerpo-2 {
     font-family: var(--font-contenido);
     font-weight: 400;
     font-size: var(--cuerpo-2-size);
     line-height: var(--cuerpo-2-leading);
   }
+  
   .cuerpo-3 {
     font-family: var(--font-contenido);
     font-weight: 400;
     font-size: var(--cuerpo-3-size);
     line-height: var(--cuerpo-3-leading);
   }
+  
   .cuerpo-4 {
     font-family: var(--font-contenido);
     font-weight: 500;
     font-size: var(--cuerpo-4-size);
     line-height: var(--cuerpo-4-leading);
   }
+  
   .cuerpo-5 {
     font-family: var(--font-contenido);
     font-weight: 400;
@@ -153,27 +172,34 @@ footer {
     line-height: var(--cuerpo-4-leading);
   }
   
+  /* ESPACIADO (Corregido con sistema proporcional) */
+  
+  .espacio-1 { gap: var(--espacio-1); }
+  .espacio-2 { gap: var(--espacio-2); }
+  .espacio-3 { gap: var(--espacio-3); }
+  .espacio-4 { gap: var(--espacio-4); }
+  .espacio-5 { gap: var(--espacio-5); }
+  .espacio-6 { gap: var(--espacio-6); }
   .espacio-8 { gap: var(--espacio-8); }
-  .espacio-16 { gap: var(--espacio-16); }
-  .espacio-20 { gap: var(--espacio-20); }
-  .espacio-24 { gap: var(--espacio-24); }
-  .espacio-48 { gap: var(--espacio-48); }
+  .espacio-12 { gap: var(--espacio-12); }
 
-  /*  Contorno  */
+  /* CONTORNO Y BORDES */
+  
   .stroke-1 {
     outline-width: var(--stroke-1);
   }
 
-  /*  Sombras  */
+  /* SOMBRAS */
+  
   .sombra {
     box-shadow: var(--sombra);
   }
 
-  /*  Border Radius  */
-  .border-radio-0 { border-radius: var(--border-radio-0); }
-  .border-radio-4 { border-radius: var(--border-radio-4); }
-  .border-radio-32 { border-radius: var(--border-radio-32); }
-
+  /* BORDER RADIUS (Corregido con nombres coherentes) */
+  
+  .rounded-none { border-radius: var(--border-radius-none); }
+  .rounded-sm { border-radius: var(--border-radius-sm); }
+  .rounded-md { border-radius: var(--border-radius-md); }
+  .rounded-lg { border-radius: var(--border-radius-lg); }
+  .rounded-full { border-radius: var(--border-radius-full); }
 }
-
-
