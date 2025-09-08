@@ -100,7 +100,7 @@ onMounted(async () => {
           <thead class="bg-guinda-100 text-white">
             <tr>
               <th class="py-3 px-4 text-left">Nombre escuela</th>
-              <th class="py-3 px-4 text-left">Orientador</th>
+              <th class="py-3 px-4 text-left">Auxiliar</th>
               <th class="py-3 px-4 text-center">Casa asignada</th>
               <th class="py-3 px-4 text-center">Llegada</th>
               <th class="py-3 px-4 text-center">Término</th>

@@ -71,7 +71,7 @@ const regresar = () => {
                 </div>
                 <div>
                   <label class="block cuerpo-2 text-verde-800"
-                    >Orientador</label
+                    >Auxiliar</label
                   >
                   <p class="titulo-2 text-verde-900">
                     {{ store.detalle.persona }}
@@ -265,7 +265,7 @@ const regresar = () => {
                 </div>
                 <div>
                   <label class="block cuerpo-2 text-morado-800"
-                    >Orientador</label
+                    >Auxiliar</label
                   >
                   <p class="titulo-2 text-morado-900">
                     {{ store.detalle.persona }}

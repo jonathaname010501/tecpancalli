@@ -169,6 +169,10 @@ const archivosOrdenados = computed(() => {
     return 0;
   });
 });
+
+//Otra pinche excepcion por culpa de David
+const puedeEliminar = userStore.vist.includes(3);
+
 </script>
 
 <template>
@@ -329,7 +333,8 @@ const archivosOrdenados = computed(() => {
               >
                 Descargar
               </Boton>
-              <Boton
+              <div v-if="puedeEliminar">
+                <Boton
                 @click="eliminarArchivo(arch)"
                 variante="peligro"
                 tamano="pequeno"
@@ -338,6 +343,7 @@ const archivosOrdenados = computed(() => {
               >
                 Eliminar
               </Boton>
+              </div>
             </div>
           </div>
         </li>

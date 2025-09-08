@@ -56,7 +56,7 @@ const puedeVerAuxilioEscolar = computed(() => {
 });
 
 const puedeVerBoveda = computed(() => {
-  const permisosBoveda = [3];
+  const permisosBoveda = [3, 5];
   return userStore.vist?.some(id => permisosBoveda.includes(id));
 });
 
