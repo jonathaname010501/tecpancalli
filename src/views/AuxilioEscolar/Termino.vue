@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, watch } from "vue";
+import { onMounted, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
@@ -13,6 +13,7 @@ import Repeater from "@/components/Repeater.vue";
 import RepeaterSUAC from "@/components/RepeaterSUAC.vue";
 import VueTimepicker from "vue3-timepicker";
 import "vue3-timepicker/dist/VueTimepicker.css";
+import Modal from "@/components/Modal.vue";
 
 import { useLlegadaStore } from "@/stores/auxEsc";
 import { useUserStore } from "@/stores/persona";
@@ -28,6 +29,13 @@ const options = [
   { label: "Sí", value: "true" },
   { label: "No", value: "false" },
 ];
+
+// Estado de modales
+const showConfirmModal = ref(false);
+const showErrorModal = ref(false);
+const showSuccessModal = ref(false);
+const errorMessage = ref('');
+const successMessage = ref('');
 
 // Función para resetear el formulario
 const resetForm = () => {
@@ -74,8 +82,49 @@ const toggleComunicacion = (value) => {
   }
 };
 
-// Confirmar registro de término con validaciones completas
-const confirmar = async () => {
+// Computadas para el resumen
+const resumenGestiones = computed(() => {
+  if (llegadaStore.formDataTermino.gestionesUrbanas === "true") {
+    const count = llegadaStore.formDataTermino.gestiones?.length || 0;
+    return `Sí (${count} gestion${count !== 1 ? 'es' : ''})`;
+  } else if (llegadaStore.formDataTermino.gestionesUrbanas === "false") {
+    return "No";
+  }
+  return "No especificado";
+});
+
+const resumenIncidencias = computed(() => {
+  if (llegadaStore.formDataTermino.incidencias === "true") {
+    const count = llegadaStore.formDataTermino.incidentes?.length || 0;
+    return `Sí (${count} incidencia${count !== 1 ? 's' : ''})`;
+  } else if (llegadaStore.formDataTermino.incidencias === "false") {
+    return "No";
+  }
+  return "No especificado";
+});
+
+// Computada para el mensaje de resumen formateado
+const mensajeResumen = computed(() => {
+  return `¿Estás seguro de que deseas registrar tu término?\n\n` +
+         `Resumen:\n` +
+         `• Gestiones urbanas: ${resumenGestiones.value}\n` +
+         `• Incidencias: ${resumenIncidencias.value}`;
+});
+
+// Mostrar error en modal
+const mostrarError = (mensaje) => {
+  errorMessage.value = mensaje;
+  showErrorModal.value = true;
+};
+
+// Mostrar éxito en modal
+const mostrarExito = (mensaje) => {
+  successMessage.value = mensaje;
+  showSuccessModal.value = true;
+};
+
+// Mostrar modal de confirmación con resumen
+const mostrarConfirmacion = () => {
   try {
     const formData = llegadaStore.formDataTermino;
     const hora = formData.horaTermino;
@@ -83,25 +132,25 @@ const confirmar = async () => {
 
     // Validación de hora
     if (!horaValor || !horaValor.trim()) {
-      alert("Por favor selecciona la hora de salida.");
+      mostrarError("Por favor selecciona la hora de salida.");
       return;
     }
 
     // Validación de ubicación
     if (!formData.ubicacion) {
-      alert("No se pudo obtener tu ubicación. Inténtalo de nuevo.");
+      mostrarError("No se pudo obtener tu ubicación. Inténtalo de nuevo.");
       return;
     }
 
     // Validación de gestiones urbanas
     if (formData.gestionesUrbanas === null) {
-      alert("Por favor indica si hubo gestiones urbanas.");
+      mostrarError("Por favor indica si hubo gestiones urbanas.");
       return;
     }
 
     // Validación de incidencias
     if (formData.incidencias === null) {
-      alert("Por favor indica si hubo incidencias.");
+      mostrarError("Por favor indica si hubo incidencias.");
       return;
     }
 
@@ -109,7 +158,7 @@ const confirmar = async () => {
     if (formData.gestionesUrbanas === "true") {
       // Validar que haya al menos una gestión
       if (!formData.gestiones || formData.gestiones.length === 0) {
-        alert("Debes agregar al menos una gestión urbana.");
+        mostrarError("Debes agregar al menos una gestión urbana.");
         return;
       }
 
@@ -126,13 +175,11 @@ const confirmar = async () => {
             return true; // Formato inválido
           }
         }
-        // Si no tiene folio SUAC activo, está bien que no tenga descripción
-        // No hay validación adicional necesaria
         return false;
       });
 
       if (gestionesInvalidas) {
-        alert(
+        mostrarError(
           "Todas las gestiones con folio SUAC deben tener un folio válido (formato: SUAC-<1 a 16 dígitos>)."
         );
         return;
@@ -143,7 +190,7 @@ const confirmar = async () => {
     if (formData.incidencias === "true") {
       // Validar que haya al menos una incidencia
       if (!formData.incidentes || formData.incidentes.length === 0) {
-        alert("Debes agregar al menos una incidencia.");
+        mostrarError("Debes agregar al menos una incidencia.");
         return;
       }
 
@@ -157,30 +204,68 @@ const confirmar = async () => {
       });
 
       if (incidenciasInvalidas) {
-        alert("Todas las incidencias deben tener un tipo y una descripción.");
+        mostrarError("Todas las incidencias deben tener un tipo y una descripción.");
         return;
       }
     }
 
-    // Debug: Mostrar qué datos se van a enviar
-    console.log("📤 Datos a enviar:", {
-      gestiones: formData.gestiones,
-      incidentes: formData.incidentes,
-      tiene_gestiones: formData.gestionesUrbanas === "true",
-      tiene_incidencias: formData.incidencias === "true"
-    });
+    // Si todas las validaciones pasan, mostrar el modal de confirmación
+    showConfirmModal.value = true;
+  } catch (error) {
+    console.error("Error en validación:", error);
+    mostrarError("Error en la validación del formulario.");
+  }
+};
+
+// Confirmar registro (después del modal)
+const confirmarRegistro = async () => {
+  try {
+    showConfirmModal.value = false;
 
     // Si todas las validaciones pasan, registrar el término
     await llegadaStore.registrarTermino();
 
-    alert("✅ Registro de término exitoso");
-    router.push("/inicio");
+    mostrarExito("✅ Registro de término exitoso");
+    
+    // Redirigir después de mostrar el éxito
+    setTimeout(() => {
+      router.push("/inicio");
+    }, 1500);
   } catch (error) {
     console.error("Error al registrar término:", error);
-    alert(
-      error.message || "No se pudo registrar el término. Intenta de nuevo."
-    );
+    mostrarError(error.message || "No se pudo registrar el término. Intenta de nuevo.");
   }
+};
+
+// Cancelar registro
+const cancelarRegistro = () => {
+  showConfirmModal.value = false;
+};
+
+// Cerrar modales
+const cerrarConfirmModal = () => {
+  showConfirmModal.value = false;
+};
+
+const cerrarErrorModal = () => {
+  showErrorModal.value = false;
+  errorMessage.value = '';
+};
+
+const cerrarSuccessModal = () => {
+  showSuccessModal.value = false;
+  successMessage.value = '';
+};
+
+const aceptarError = () => {
+  showErrorModal.value = false;
+  errorMessage.value = '';
+};
+
+const aceptarExito = () => {
+  showSuccessModal.value = false;
+  successMessage.value = '';
+  router.push("/inicio");
 };
 
 // Verificar estado al montar
@@ -199,12 +284,19 @@ onMounted(async () => {
     const id_escuela = userStore.id_escuela;
 
     if (!id_persona) {
-      throw new Error("No se encontró id_persona en authStore");
+      mostrarError("No se encontró id_persona en authStore");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     if (!id_escuela) {
-      alert("No tienes escuela asignada.");
-      return router.push("/");
+      mostrarError("No tienes escuela asignada.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     // Verificar estado
@@ -212,23 +304,34 @@ onMounted(async () => {
 
     // Validaciones
     if (!llegadaStore.registroLlegadaHoy) {
-      alert("Primero debes registrar tu llegada.");
-      return router.push("/");
+      mostrarError("Primero debes registrar tu llegada.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     if (!llegadaStore.tuvoClases) {
-      alert("No hubo clases, no puedes registrar término.");
-      return router.push("/");
+      mostrarError("No hubo clases, no puedes registrar término.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     if (llegadaStore.registroTerminoHoy) {
-      alert("Ya has registrado tu término para hoy.");
-      return router.push("/");
+      mostrarError("Ya has registrado tu término para hoy.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
   } catch (err) {
     console.error("Error al verificar estado:", err);
-    alert("Error al verificar estado. Intenta de nuevo.");
-    router.push("/");
+    mostrarError("Error al verificar estado. Intenta de nuevo.");
+    setTimeout(() => {
+      router.push("/");
+    }, 2000);
   }
 });
 </script>
@@ -294,7 +397,6 @@ onMounted(async () => {
             :options="gestiones"
             :allow-duplicates="true"
             v-model="llegadaStore.formDataTermino.gestiones"
-            ref="gestionesRef"
           />
         </div>
 
@@ -332,7 +434,6 @@ onMounted(async () => {
             :options="incidencias"
             :allow-duplicates="false"
             v-model="llegadaStore.formDataTermino.incidentes"
-            ref="incidenciasRef"
           />
         </div>
 
@@ -379,7 +480,7 @@ onMounted(async () => {
           <Boton
             variante="primario"
             tamano="grande"
-            @click="confirmar"
+            @click="mostrarConfirmacion"
             :loading="llegadaStore.loading"
           >
             {{ llegadaStore.loading ? "Registrando..." : "Confirmar Registro" }}
@@ -389,5 +490,37 @@ onMounted(async () => {
     </main>
 
     <Footer />
+
+    <!-- Modal de Confirmación con Resumen -->
+    <Modal
+      :mostrar="showConfirmModal"
+      titulo="Confirmar Registro"
+      :mensaje="mensajeResumen"
+      tipo="confirmar"
+      :cargando="llegadaStore.loading"
+      @confirmar="confirmarRegistro"
+      @cancelar="cancelarRegistro"
+      @cerrar="cerrarConfirmModal"
+    />
+
+    <!-- Modal de Error -->
+    <Modal
+      :mostrar="showErrorModal"
+      titulo="Error"
+      :mensaje="errorMessage"
+      tipo="alerta"
+      @confirmar="aceptarError"
+      @cerrar="cerrarErrorModal"
+    />
+
+    <!-- Modal de Éxito -->
+    <Modal
+      :mostrar="showSuccessModal"
+      titulo="¡Éxito!"
+      :mensaje="successMessage"
+      tipo="informacion"
+      @confirmar="aceptarExito"
+      @cerrar="cerrarSuccessModal"
+    />
   </div>
 </template>

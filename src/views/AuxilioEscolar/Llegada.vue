@@ -3,6 +3,7 @@ import Header from '@/components/Header.vue';
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 import GeoLocalizacion from "@/components/GeoLocalizacion.vue";
+import Modal from "@/components/Modal.vue";
 import { ref, onMounted } from 'vue';
 import { useLlegadaStore } from '@/stores/auxEsc';
 import { useUserStore } from '@/stores/persona';
@@ -18,6 +19,14 @@ const router = useRouter();
 const hadClasses = ref(null); // null = no seleccionado
 const userLocation = ref(null);
 
+// ✅ Estado de modales
+const showConfirmModal = ref(false);
+const showNoClassesConfirmModal = ref(false); // Modal especial para cuando marcan "No"
+const showErrorModal = ref(false);
+const showSuccessModal = ref(false);
+const errorMessage = ref('');
+const successMessage = ref('');
+
 // ✅ Verificar estado al montar
 onMounted(async () => {
   try {
@@ -30,24 +39,36 @@ onMounted(async () => {
     const id_escuela = userStore.id_escuela;
 
     if (!id_persona) {
-      throw new Error("No se encontró id_persona en authStore");
+      mostrarError("No se encontró id_persona en authStore");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     if (!id_escuela) {
-      alert("No tienes escuela asignada.");
-      return router.push("/");
+      mostrarError("No tienes escuela asignada.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     await llegadaStore.verificarEstadoAsistencia();
 
     if (llegadaStore.registroLlegadaHoy) {
-      alert("Ya registraste tu llegada para hoy.");
-      return router.push("/");
+      mostrarError("Ya registraste tu llegada para hoy.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
   } catch (err) {
     console.error("Error al verificar estado:", err);
-    alert("Error al cargar datos. Intenta de nuevo.");
-    router.push("/");
+    mostrarError("Error al cargar datos. Intenta de nuevo.");
+    setTimeout(() => {
+      router.push("/");
+    }, 2000);
   }
 });
 
@@ -57,18 +78,54 @@ const handleCoords = (coords) => {
   userLocation.value = coords;
 };
 
-// ✅ Confirmar registro
-const confirmar = async () => {
-  try {
-    if (hadClasses.value === null) {
-      alert('Por favor selecciona si la escuela tuvo clases');
-      return;
-    }
+// ✅ Mostrar error en modal
+const mostrarError = (mensaje) => {
+  errorMessage.value = mensaje;
+  showErrorModal.value = true;
+};
 
-    if (!userLocation.value) {
-      alert('Esperando obtención de ubicación...');
-      return;
-    }
+// ✅ Mostrar éxito en modal
+const mostrarExito = (mensaje) => {
+  successMessage.value = mensaje;
+  showSuccessModal.value = true;
+};
+
+// ✅ Mostrar modal de confirmación inicial
+const mostrarConfirmacion = () => {
+  if (hadClasses.value === null) {
+    mostrarError('Por favor selecciona si la escuela tuvo clases');
+    return;
+  }
+
+  if (!userLocation.value) {
+    mostrarError('Esperando obtención de ubicación...');
+    return;
+  }
+
+  // Si marcan "No" tuvo clases, mostrar modal de confirmación especial
+  if (hadClasses.value === false) {
+    showNoClassesConfirmModal.value = true;
+  } else {
+    // Si marcan "Sí" tuvo clases, mostrar confirmación normal
+    showConfirmModal.value = true;
+  }
+};
+
+// ✅ Confirmar que "No" tuvo clases
+const confirmarNoTuvieronClases = () => {
+  showNoClassesConfirmModal.value = false;
+  showConfirmModal.value = true; // Ahora mostrar el modal de confirmación normal
+};
+
+// ✅ Cancelar la confirmación de "No" tuvo clases
+const cancelarNoTuvieronClases = () => {
+  showNoClassesConfirmModal.value = false;
+};
+
+// ✅ Confirmar registro (después de la confirmación)
+const confirmarRegistro = async () => {
+  try {
+    showConfirmModal.value = false;
 
     const id_persona = authStore.persona?.id_persona;
     const id_escuela = userStore.id_escuela;
@@ -85,12 +142,51 @@ const confirmar = async () => {
 
     await llegadaStore.registrarLlegada(formDataLlegada);
 
-    alert('¡Registro exitoso!');
-    router.push('/');
+    mostrarExito('¡Registro exitoso!');
+    
+    // Redirigir después de mostrar el éxito
+    setTimeout(() => {
+      router.push('/');
+    }, 1500);
   } catch (error) {
     console.error('Error al registrar:', error);
-    alert(llegadaStore.error || error.message || 'Error al registrar la asistencia');
+    mostrarError(llegadaStore.error || error.message || 'Error al registrar la asistencia');
   }
+};
+
+// ✅ Cancelar registro
+const cancelarRegistro = () => {
+  showConfirmModal.value = false;
+};
+
+// ✅ Cerrar modales
+const cerrarConfirmModal = () => {
+  showConfirmModal.value = false;
+};
+
+const cerrarNoClassesConfirmModal = () => {
+  showNoClassesConfirmModal.value = false;
+};
+
+const cerrarErrorModal = () => {
+  showErrorModal.value = false;
+  errorMessage.value = '';
+};
+
+const cerrarSuccessModal = () => {
+  showSuccessModal.value = false;
+  successMessage.value = '';
+};
+
+const aceptarError = () => {
+  showErrorModal.value = false;
+  errorMessage.value = '';
+};
+
+const aceptarExito = () => {
+  showSuccessModal.value = false;
+  successMessage.value = '';
+  router.push('/');
 };
 
 // ✅ Opciones
@@ -139,7 +235,7 @@ const options = [
           <Boton 
             variante="primario" 
             tamano="grande" 
-            @click="confirmar"
+            @click="mostrarConfirmacion"
             :loading="llegadaStore.loading || userStore.loading"
           >
             {{ (llegadaStore.loading || userStore.loading) ? 'Registrando...' : 'Confirmar Registro' }}
@@ -149,5 +245,48 @@ const options = [
     </main>
 
     <Footer />
+
+    <!-- Modal de Confirmación Especial para "No tuvieron clases" -->
+    <Modal
+      :mostrar="showNoClassesConfirmModal"
+      titulo="Confirmación Importante"
+      mensaje="¿Estás seguro de que la escuela NO tuvo clases hoy?"
+      tipo="confirmar"
+      @confirmar="confirmarNoTuvieronClases"
+      @cancelar="cancelarNoTuvieronClases"
+      @cerrar="cerrarNoClassesConfirmModal"
+    />
+
+    <!-- Modal de Confirmación Normal -->
+    <Modal
+      :mostrar="showConfirmModal"
+      titulo="Confirmar Registro"
+      mensaje="¿Estás seguro de que deseas registrar tu llegada?"
+      tipo="confirmar"
+      :cargando="llegadaStore.loading || userStore.loading"
+      @confirmar="confirmarRegistro"
+      @cancelar="cancelarRegistro"
+      @cerrar="cerrarConfirmModal"
+    />
+
+    <!-- Modal de Error -->
+    <Modal
+      :mostrar="showErrorModal"
+      titulo="Error"
+      :mensaje="errorMessage"
+      tipo="alerta"
+      @confirmar="aceptarError"
+      @cerrar="cerrarErrorModal"
+    />
+
+    <!-- Modal de Éxito -->
+    <Modal
+      :mostrar="showSuccessModal"
+      titulo="¡Éxito!"
+      :mensaje="successMessage"
+      tipo="informacion"
+      @confirmar="aceptarExito"
+      @cerrar="cerrarSuccessModal"
+    />
   </div>
 </template>

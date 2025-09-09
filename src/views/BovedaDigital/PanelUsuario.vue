@@ -6,8 +6,6 @@ import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
 import { useAlmacenamientoPersonal } from "@/stores/almacenamiento";
 import { ref, onMounted, computed } from "vue";
-
-// Importar etiquetas desde JSON
 import etiquetasDisponibles from "@/assets/data/etiquetas.json";
 
 const authStore = useAuthStore();
@@ -64,7 +62,6 @@ const eliminarArchivo = (arch) => {
   }
 };
 
-// ✅ Usar la función de descarga de la store
 const descargarArchivo = (arch) => {
   almacenamiento.descargarArchivo(arch);
 };

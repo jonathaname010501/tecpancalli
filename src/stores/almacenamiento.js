@@ -101,7 +101,6 @@ export const useAlmacenamientoPersonal = defineStore("almacenamientoPersonal", {
       }
     },
 
-    // ✅ Nueva función de descarga
     async descargarArchivo(arch) {
       this.error = null;
       try {

@@ -92,9 +92,9 @@ const tieneAccesoAProgramas = computed(() => {
           <div class="grid grid-cols-1 gap-6">
             <ProgramaCard
               to="/auxilio-escolar/auxescinicio"
-              :imagen-fondo="portada1"
+              :imagen-fondo="portada3"
               titulo="Auxilio Escolar"
-              descripcion="Accede a los formularios para reportar Gestiones Urbanas e Incidencias"
+              descripcion="Accede a los formularios y reportes del programa."
             />
           </div>
         </div>

@@ -67,27 +67,26 @@ const puedeVerFueraDeHorario = computed(
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div 
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- ✅ Tarjetas con permisos seguros -->
             <ProgramaCard
               v-if="puedeVerLlegada"
               to="/auxilio-escolar/llegada"
-              titulo="Auxilio Escolar"
-              descripcion="Reporte de Llegada"
+              titulo="Llegada"
+              descripcion="Auxilio Escolar: reporte de llegada."
               colorFondo="bg-verde-100"
             />
 
             <ProgramaCard
               v-if="puedeVerTermino"
               to="/auxilio-escolar/termino"
-              titulo="Auxilio Escolar"
-              descripcion="Reporte de Término"
+              titulo="Termino"
+              descripcion="Auxilio Escolar: reporte de termino."
               colorFondo="bg-rojo-100"
             />
 
             <ProgramaCard
               v-if="puedeVerFueraDeHorario"
               to="/auxilio-escolar/fueradehorario"
-              titulo="Reporte Fuera de Horario"
+              titulo="Fuera de Horario"
               descripcion="Reporta incidencias fuera de tu jornada."
             />
           </div>

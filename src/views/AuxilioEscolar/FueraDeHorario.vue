@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
@@ -8,6 +8,7 @@ import gestiones from "@/assets/data/gestiones.json";
 import incidencias from "@/assets/data/incidencias.json";
 import RepeaterSUAC from "@/components/RepeaterSUAC.vue";
 import Repeater from "@/components/Repeater.vue";
+import Modal from "@/components/Modal.vue";
 import { useLlegadaStore } from "@/stores/auxEsc";
 import { useUserStore } from "@/stores/persona";
 import { useAuthStore } from "@/stores/auth";
@@ -16,6 +17,13 @@ const router = useRouter();
 const llegadaStore = useLlegadaStore();
 const userStore = useUserStore();
 const authStore = useAuthStore();
+
+// Referencias para los modales
+const showModal = ref(false);
+const showErrorModal = ref(false);
+const showSuccessModal = ref(false);
+const errorMessage = ref('');
+const successMessage = ref('');
 
 // Opciones para radio buttons
 const options = [
@@ -36,89 +44,140 @@ const resetForm = () => {
   };
 };
 
-// Confirmar registro
-const confirmar = async () => {
-  try {
-    const formData = llegadaStore.formDataTermino;
+// Mostrar modal de error
+const mostrarError = (mensaje) => {
+  errorMessage.value = mensaje;
+  showErrorModal.value = true;
+};
 
-    if (formData.gestionesUrbanas === null) {
-      alert("Por favor indica si hubo gestiones urbanas.");
+// Mostrar modal de éxito
+const mostrarExito = (mensaje) => {
+  successMessage.value = mensaje;
+  showSuccessModal.value = true;
+};
+
+// Cerrar modal de error
+const cerrarErrorModal = () => {
+  showErrorModal.value = false;
+  errorMessage.value = '';
+};
+
+// Cerrar modal de éxito
+const cerrarSuccessModal = () => {
+  showSuccessModal.value = false;
+  successMessage.value = '';
+  router.push("/");
+};
+
+// Confirmar en modal de error (Aceptar)
+const aceptarError = () => {
+  showErrorModal.value = false;
+  errorMessage.value = '';
+};
+
+// Confirmar en modal de éxito (Aceptar)
+const aceptarExito = () => {
+  showSuccessModal.value = false;
+  successMessage.value = '';
+  router.push("/");
+};
+
+// Mostrar modal de confirmación
+const mostrarConfirmacion = () => {
+  // Validaciones previas al modal
+  const formData = llegadaStore.formDataTermino;
+
+  if (formData.gestionesUrbanas === null) {
+    mostrarError("Por favor indica si hubo gestiones urbanas.");
+    return;
+  }
+
+  if (formData.incidencias === null) {
+    mostrarError("Por favor indica si hubo incidencias.");
+    return;
+  }
+
+  // Validación: al menos una gestión o incidencia debe estar marcada como "sí"
+  if (formData.gestionesUrbanas === "false" && formData.incidencias === "false") {
+    mostrarError("Debes indicar al menos una gestión urbana o una incidencia.");
+    return;
+  }
+
+  // Validaciones para gestiones urbanas
+  if (formData.gestionesUrbanas === "true") {
+    if (!formData.gestiones || formData.gestiones.length === 0) {
+      mostrarError("Debes agregar al menos una gestión urbana.");
       return;
     }
 
-    if (formData.incidencias === null) {
-      alert("Por favor indica si hubo incidencias.");
-      return;
-    }
-
-    // Validación: al menos una gestión o incidencia debe estar marcada como "sí"
-    if (formData.gestionesUrbanas === "false" && formData.incidencias === "false") {
-      alert("Debes indicar al menos una gestión urbana o una incidencia.");
-      return;
-    }
-
-    // Validaciones para gestiones urbanas (usando las mismas reglas que término)
-    if (formData.gestionesUrbanas === "true") {
-      if (!formData.gestiones || formData.gestiones.length === 0) {
-        alert("Debes agregar al menos una gestión urbana.");
-        return;
-      }
-
-      // Validar que cada gestión tenga datos completos (mismas reglas que término)
-      const gestionesInvalidas = formData.gestiones.some((gestion) => {
-        // Si tiene folio SUAC activo, debe tener un folio válido
-        if (gestion.tieneFolioSUAC) {
-          if (!gestion.descripcion) {
-            return true; // Falta el folio
-          }
-          // Validar formato del folio SUAC (debe tener al menos 1 dígito)
-          const folioRegex = /^SUAC-[0-9]{1,16}$/;
-          if (!folioRegex.test(gestion.descripcion)) {
-            return true; // Formato inválido
-          }
+    // Validar que cada gestión tenga datos completos
+    const gestionesInvalidas = formData.gestiones.some((gestion) => {
+      if (gestion.tieneFolioSUAC) {
+        if (!gestion.descripcion) {
+          return true;
         }
-        // Si no tiene folio SUAC activo, está bien que no tenga descripción
-        return false;
-      });
-
-      if (gestionesInvalidas) {
-        alert(
-          "Todas las gestiones con folio SUAC deben tener un folio válido (formato: SUAC-<1 a 16 dígitos>)."
-        );
-        return;
+        const folioRegex = /^SUAC-[0-9]{1,16}$/;
+        if (!folioRegex.test(gestion.descripcion)) {
+          return true;
+        }
       }
+      return false;
+    });
+
+    if (gestionesInvalidas) {
+      mostrarError("Todas las gestiones con folio SUAC deben tener un folio válido (formato: SUAC-<1 a 16 dígitos>).");
+      return;
+    }
+  }
+
+  // Validaciones para incidencias
+  if (formData.incidencias === "true") {
+    if (!formData.incidentes || formData.incidentes.length === 0) {
+      mostrarError("Debes agregar al menos una incidencia.");
+      return;
     }
 
-    // Validaciones para incidencias (usando las mismas reglas que término)
-    if (formData.incidencias === "true") {
-      if (!formData.incidentes || formData.incidentes.length === 0) {
-        alert("Debes agregar al menos una incidencia.");
-        return;
-      }
+    const incidenciasInvalidas = formData.incidentes.some((incidente) => {
+      return (
+        !incidente.tipo ||
+        !incidente.descripcion ||
+        incidente.descripcion.trim() === ""
+      );
+    });
 
-      // Validar que cada incidencia tenga tipo y descripción (mismas reglas que término)
-      const incidenciasInvalidas = formData.incidentes.some((incidente) => {
-        return (
-          !incidente.tipo ||
-          !incidente.descripcion ||
-          incidente.descripcion.trim() === ""
-        );
-      });
-
-      if (incidenciasInvalidas) {
-        alert("Todas las incidencias deben tener un tipo y una descripción.");
-        return;
-      }
+    if (incidenciasInvalidas) {
+      mostrarError("Todas las incidencias deben tener un tipo y una descripción.");
+      return;
     }
+  }
 
+  // Si todas las validaciones pasan, mostrar el modal de confirmación
+  showModal.value = true;
+};
+
+// Confirmar registro (después del modal)
+const confirmarRegistro = async () => {
+  try {
+    showModal.value = false;
     await llegadaStore.registrarFueraDeHorario();
-
-    alert("✅ Reporte fuera de horario registrado");
-    router.push("/");
+    
+    // Mostrar mensaje de éxito en modal verde
+    mostrarExito("✅ Reporte fuera de horario registrado exitosamente");
+    
   } catch (error) {
     console.error("Error al registrar:", error);
-    alert(error.message || "Error al registrar el reporte.");
+    mostrarError(error.message || "Error al registrar el reporte.");
   }
+};
+
+// Cancelar registro
+const cancelarRegistro = () => {
+  showModal.value = false;
+};
+
+// Cerrar modal (X)
+const cerrarModal = () => {
+  showModal.value = false;
 };
 
 // Verificar estado al montar
@@ -135,17 +194,26 @@ onMounted(async () => {
     const id_escuela = userStore.id_escuela;
 
     if (!id_persona) {
-      throw new Error("No se encontró id_persona");
+      mostrarError("No se encontró id_persona");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
 
     if (!id_escuela) {
-      alert("No tienes escuela asignada.");
-      return router.push("/");
+      mostrarError("No tienes escuela asignada.");
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+      return;
     }
   } catch (err) {
     console.error("Error:", err);
-    alert("Error al cargar datos.");
-    router.push("/");
+    mostrarError("Error al cargar datos.");
+    setTimeout(() => {
+      router.push("/");
+    }, 2000);
   }
 });
 </script>
@@ -230,7 +298,7 @@ onMounted(async () => {
           <Boton
             variante="primario"
             tamano="grande"
-            @click="confirmar"
+            @click="mostrarConfirmacion"
             :loading="llegadaStore.loading"
           >
             {{ llegadaStore.loading ? 'Registrando...' : 'Confirmar Registro' }}
@@ -240,5 +308,37 @@ onMounted(async () => {
     </main>
 
     <Footer />
+
+    <!-- Modal de Confirmación -->
+    <Modal
+      :mostrar="showModal"
+      titulo="Confirmar Registro"
+      mensaje="¿Estás seguro de que deseas registrar este reporte fuera de horario? Una vez enviado, no se podrá modificar."
+      tipo="confirmar"
+      :cargando="llegadaStore.loading"
+      @confirmar="confirmarRegistro"
+      @cancelar="cancelarRegistro"
+      @cerrar="cerrarModal"
+    />
+
+    <!-- Modal de Error -->
+    <Modal
+      :mostrar="showErrorModal"
+      titulo="Error"
+      :mensaje="errorMessage"
+      tipo="alerta"
+      @confirmar="aceptarError"
+      @cerrar="cerrarErrorModal"
+    />
+
+    <!-- Modal de Éxito (verde) -->
+    <Modal
+      :mostrar="showSuccessModal"
+      titulo="¡Éxito!"
+      :mensaje="successMessage"
+      tipo="informacion"
+      @confirmar="aceptarExito"
+      @cerrar="cerrarSuccessModal"
+    />
   </div>
 </template>

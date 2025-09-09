@@ -38,13 +38,18 @@ export const useHistorialStore = defineStore("historial", () => {
       // ✅ Aseguramos que data sea array
       const data = Array.isArray(response.data) ? response.data : [];
 
-      // ✅ Mapeo seguro, con normalización de fecha
+      // ✅ Mapeo seguro, con información adicional para filtros
       const reportesMapeados = data.map((item) => ({
         id: item.id_reporte,
-        fecha: item.fecha_reporte.split("T")[0],
+        fecha: item.fecha_reporte?.split("T")[0] || item.fecha_reporte,
         id_casa: item.id_casa,
         escuela: item.escuela,
         tipo: item.tipo,
+        // Campos adicionales para filtros (se obtendrán del detalle si se necesitan)
+        tiene_gestiones: null, // Se llenará cuando se necesite
+        tiene_incidencias: null, // Se llenará cuando se necesite
+        total_gestiones: 0, // Se llenará cuando se necesite
+        total_incidencias: 0 // Se llenará cuando se necesite
       }));
 
       reportes.value = reportesMapeados;
@@ -61,6 +66,30 @@ export const useHistorialStore = defineStore("historial", () => {
     }
   };
 
+  // Función para obtener información detallada de un reporte (para filtros)
+  const obtenerDetalleReporte = async (id_reporte, tipo) => {
+    try {
+      const authStore = useAuthStore();
+      if (!authStore.token) {
+        throw new Error("No hay token de autenticación");
+      }
+      
+      const payload = { id_reporte, tipo };
+
+      const response = await api.post("/auxesc/reportes/detalle", payload, {
+        headers: {
+          Authorization: `Bearer ${authStore.token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      return response.data;
+    } catch (err) {
+      console.error("Error al obtener detalle del reporte:", err);
+      return null;
+    }
+  };
+
   const reset = () => {
     reportes.value = [];
     error.value = null;
@@ -71,6 +100,7 @@ export const useHistorialStore = defineStore("historial", () => {
     loading,
     error,
     cargarHistorial,
+    obtenerDetalleReporte,
     reset,
   };
 });
