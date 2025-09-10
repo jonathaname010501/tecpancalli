@@ -16,6 +16,11 @@ const horaActual = ref("");
 const saludo = ref("");
 const cargando = ref(true);
 
+if (!authStore.token) {
+    router.push('/inicio-sesion');
+}
+
+
 const actualizarHora = () => {
   const ahora = new Date();
   const horas = ahora.getHours();
