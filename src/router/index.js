@@ -82,6 +82,24 @@ const routes = [
     component: () => import("@/views/BovedaDigital/PanelSUsuario.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: "/sembrado/sinicio",
+    name: "SembradoInicio",
+    component: () => import("@/views/Sembrado/SembradoInicio.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/sembrado/racimo",
+    name: "SembradoRacimo",
+    component: () => import("@/views/Sembrado/SRacimo.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/sembrado/uba",
+    name: "SembradoUBA",
+    component: () => import("@/views/Sembrado/SUba.vue"),
+    meta: { requiresAuth: true },
+  },
   // Ruta para manejar 404
   {
     path: "/:pathMatch(.*)*",
