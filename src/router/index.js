@@ -100,6 +100,18 @@ const routes = [
     component: () => import("@/views/Sembrado/SUba.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: "/sembrado/disponibles",
+    name: "SembradoUBA",
+    component: () => import("@/views/Sembrado/Disponibles.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/sembrado/listados",
+    name: "SembradoUBA",
+    component: () => import("@/views/Sembrado/Listados.vue"),
+    meta: { requiresAuth: true },
+  },
   // Ruta para manejar 404
   {
     path: "/:pathMatch(.*)*",

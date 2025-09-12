@@ -50,11 +50,21 @@ const dropdownStates = ref({
   persona: false
 })
 
-// Fetch inicial de casas
-const fetchCasas = async () => {
+// Mapeo de casas a alcaldías (basado en tu JSON)
+const getAlcaldiaIdFromCasa = (id_casa) => {
+  // Mapear id_casa a id_alcaldia
+  // AOB (1) -> Alvaro Obregon (1)
+  // AZC (2) -> Azcapotzalco (2)
+  // etc.
+  // Por ahora devolvemos el mismo ID, ajusta según tu mapeo real
+  return id_casa;
+}
+
+// Fetch inicial de casas (usando catálogo local)
+const fetchCasas = () => {
   try {
     loading.value.casas = true
-    casas.value = await sembradoStore.getCasasUBA() // Asumiendo que hay un método sin parámetros o con valor por defecto
+    casas.value = sembradoStore.getCasas()
   } catch (error) {
     mostrarError('Error al cargar casas de gobierno')
   } finally {
@@ -108,14 +118,10 @@ watch(() => form.value.coordinacion, async (newVal) => {
     try {
       loading.value.racimos = true
       racimos.value = await sembradoStore.getRacimosUBA(newVal)
-      // Cargar personas disponibles
-      loading.value.personas = true
-      personas.value = await sembradoStore.getPersonasDisponiblesUBA()
     } catch (error) {
-      mostrarError('Error al cargar datos dependientes')
+      mostrarError('Error al cargar racimos')
     } finally {
       loading.value.racimos = false
-      loading.value.personas = false
     }
   }
 })
@@ -130,14 +136,19 @@ watch(() => form.value.racimo, async (newVal) => {
   ubas.value = []
   personas.value = []
   
-  if (newVal) {
+  if (newVal && form.value.casa) {
     try {
       loading.value.ubas = true
       ubas.value = await sembradoStore.getUBAs(newVal)
+      // Cargar personas disponibles con id_alcaldia
+      loading.value.personas = true
+      const id_alcaldia = getAlcaldiaIdFromCasa(form.value.casa)
+      personas.value = await sembradoStore.getPersonasDisponiblesUBA(id_alcaldia)
     } catch (error) {
-      mostrarError('Error al cargar UBAs')
+      mostrarError('Error al cargar datos dependientes')
     } finally {
       loading.value.ubas = false
+      loading.value.personas = false
     }
   }
 })
@@ -161,7 +172,7 @@ const cerrarErrorModal = () => {
 const cerrarSuccessModal = () => {
   showSuccessModal.value = false
   successMessage.value = ''
-  router.push('/')
+  // NO REDIRIGIR - mantenerse en la misma página
 }
 
 const aceptarError = () => {
@@ -172,7 +183,7 @@ const aceptarError = () => {
 const aceptarExito = () => {
   showSuccessModal.value = false
   successMessage.value = ''
-  router.push('/')
+  // NO REDIRIGIR - mantenerse en la misma página
 }
 
 // Funciones de confirmación
@@ -207,12 +218,50 @@ const confirmarSembrado = async () => {
     await sembradoStore.sembrarPersonaUBA({
       id_uba: form.value.uba,
       id_persona: form.value.persona
-      // id_alcaldia: form.value.alcaldia // Removido
     })
+    
+    // Mostrar mensaje de éxito
     mostrarExito('✅ Persona sembrada exitosamente')
-    // Resetear formulario parcial
+    
+    // Limpiar solo el select de UBA y persona
     form.value.uba = ''
     form.value.persona = ''
+    
+    // Recargar UBAs disponibles
+    if (form.value.racimo) {
+      try {
+        loading.value.ubas = true
+        const ubasActualizadas = await sembradoStore.getUBAs(form.value.racimo)
+        ubas.value = ubasActualizadas
+        
+        // Si la UBA actual ya no está disponible, limpiarla
+        const ubaActualSigueExistiendo = ubasActualizadas.some(u => u.id == form.value.uba)
+        if (!ubaActualSigueExistiendo) {
+          form.value.uba = ''
+          form.value.persona = ''
+          personas.value = []
+          dropdownStates.value.persona = false
+        }
+      } catch (error) {
+        console.error('Error al recargar UBAs:', error)
+      } finally {
+        loading.value.ubas = false
+      }
+    }
+    
+    // Recargar personas disponibles
+    if (form.value.casa) {
+      try {
+        loading.value.personas = true
+        const id_alcaldia = getAlcaldiaIdFromCasa(form.value.casa)
+        personas.value = await sembradoStore.getPersonasDisponiblesUBA(id_alcaldia)
+      } catch (error) {
+        console.error('Error al recargar personas:', error)
+      } finally {
+        loading.value.personas = false
+      }
+    }
+    
   } catch (error) {
     console.error('Error al sembrar:', error)
     mostrarError(error.message || 'Error al sembrar la persona')
@@ -228,8 +277,8 @@ const cerrarModal = () => {
 }
 
 // Inicialización
-onMounted(async () => {
-  await fetchCasas()
+onMounted(() => {
+  fetchCasas()
 })
 </script>
 
@@ -347,7 +396,7 @@ onMounted(async () => {
                 <option value="" disabled>
                   {{ loading.personas ? 'Cargando personas...' : 
                      dropdownStates.persona ? 'Selecciona una persona' : 
-                     'Seleccionar Coordinación primero' }}
+                     'Seleccionar Racimo primero' }}
                 </option>
                 <option
                   v-for="persona in personas"
@@ -366,6 +415,7 @@ onMounted(async () => {
               variante="primario"
               tamano="grande"
               @click="mostrarConfirmacion"
+              :loading="sembradoStore.loading"
               class="w-full"
             >
               <i class="fas fa-seedling mr-2"></i>
@@ -384,6 +434,7 @@ onMounted(async () => {
       titulo="Confirmar Sembrado"
       mensaje="¿Estás seguro de que deseas sembrar esta persona en la UBA seleccionada?"
       tipo="confirmar"
+      :cargando="sembradoStore.loading"
       @confirmar="confirmarSembrado"
       @cancelar="cancelarSembrado"
       @cerrar="cerrarModal"

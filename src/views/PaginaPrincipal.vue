@@ -17,9 +17,8 @@ const saludo = ref("");
 const cargando = ref(true);
 
 if (!authStore.token) {
-    router.push('/inicio-sesion');
+  router.push("/inicio-sesion");
 }
-
 
 const actualizarHora = () => {
   const ahora = new Date();
@@ -53,27 +52,33 @@ const puedeVerVistas = computed(() => userStore.vist?.length > 0);
 const puedeVerAuxilioEscolar = computed(() => {
   const permisosAuxilioEscolarVistas = [1, 2];
   const permisosAuxilioEscolarForms = [1, 2, 3];
-  
-  const tieneVistas = userStore.vist?.some(id => permisosAuxilioEscolarVistas.includes(id));
-  const tieneForms = userStore.forms?.some(id => permisosAuxilioEscolarForms.includes(id));
-  
+
+  const tieneVistas = userStore.vist?.some((id) =>
+    permisosAuxilioEscolarVistas.includes(id)
+  );
+  const tieneForms = userStore.forms?.some((id) =>
+    permisosAuxilioEscolarForms.includes(id)
+  );
+
   return tieneVistas || tieneForms;
 });
 
 const puedeVerBoveda = computed(() => {
   const permisosBoveda = [3, 5];
-  return userStore.vist?.some(id => permisosBoveda.includes(id));
+  return userStore.vist?.some((id) => permisosBoveda.includes(id));
 });
 
 
 const bovedaSUser = computed(() => {
   const permisosBovedaSuper = [4];
-  return userStore.vist?.some(id => permisosBovedaSuper.includes(id));
+  return userStore.vist?.some((id) => permisosBovedaSuper.includes(id));
 });
 
 const tieneAccesoAProgramas = computed(() => {
   return puedeVerAuxilioEscolar.value || puedeVerBoveda.value;
 });
+
+const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
 </script>
 
 <template>
@@ -90,9 +95,7 @@ const tieneAccesoAProgramas = computed(() => {
 
     <section v-if="!cargando">
       <section v-if="puedeVerAuxilioEscolar">
-        <h2 class="titulo-2 mx-auto text-guinda-100 text-center">
-          Programas
-        </h2>
+        <h2 class="titulo-2 mx-auto text-guinda-100 text-center">Programas</h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
             <ProgramaCard
@@ -106,9 +109,7 @@ const tieneAccesoAProgramas = computed(() => {
       </section>
 
       <section v-if="puedeVerBoveda">
-        <h2 class="titulo-2 mx-auto text-dorado-100 text-center">
-          Otros
-        </h2>
+        <h2 class="titulo-2 mx-auto text-dorado-100 text-center">Otros</h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
             <ProgramaCard
@@ -116,7 +117,7 @@ const tieneAccesoAProgramas = computed(() => {
               titulo="Bóveda Digital"
               descripcion="Guarda archivos de forma centralizada."
             />
-            <ProgramaCard 
+            <ProgramaCard
               v-if="bovedaSUser"
               to="/bovedasusuario"
               titulo="Bóveda Digital: Super Usuario"
@@ -125,13 +126,27 @@ const tieneAccesoAProgramas = computed(() => {
           </div>
         </div>
       </section>
-      
-      <section v-if="!puedeVerAuxilioEscolar && !puedeVerBoveda" class="text-center py-10">
+
+      <section v-if="puedeVerSembrado">
+        <ProgramaCard
+          to="/sembrado/sinicio"
+          titulo="Sembrado"
+          descripcion="Siembra Orientadores y Educadores."
+        />
+      </section>
+
+      <section
+        v-if="!puedeVerAuxilioEscolar && !puedeVerBoveda"
+        class="text-center py-10"
+      >
         <div class="max-w-2xl mx-auto">
-          <h3 class="titulo-3 text-guinda-100 mb-4">No tienes programas asignados</h3>
+          <h3 class="titulo-3 text-guinda-100 mb-4">
+            No tienes programas asignados
+          </h3>
           <p class="text-gray-600">
-            Actualmente no tienes acceso a ningún programa. Contacta con el administrador del sistema 
-            para que te asigne los permisos necesarios.
+            Actualmente no tienes acceso a ningún programa. Contacta con el
+            administrador del sistema para que te asigne los permisos
+            necesarios.
           </p>
         </div>
       </section>

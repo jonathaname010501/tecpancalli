@@ -10,8 +10,6 @@ export const useSembradoStore = defineStore("sembrado", () => {
   const success = ref(false);
 
   const authStore = useAuthStore();
-
-  // === MÉTODOS PARA CATÁLOGOS ESTÁTICOS ===
   
   // Obtener casas de gobierno del catálogo local
   const getCasas = () => {
@@ -24,6 +22,60 @@ export const useSembradoStore = defineStore("sembrado", () => {
     } catch (err) {
       error.value = "Error al cargar catálogo de casas";
       console.error("Error en getCasas:", err);
+      throw err;
+    }
+  };
+
+  // === MÉTODOS PARA LISTADO SEMBRADO ===
+  
+  // Obtener personas sembradas en UBAs
+  const getPersonasSembradasUBA = async () => {
+    try {
+      const response = await api.post("/sembrado/listado/uba");
+      return response.data.data || [];
+    } catch (err) {
+      error.value = err.message || "Error al cargar personas sembradas en UBAs";
+      console.error("Error en getPersonasSembradasUBA:", err);
+      throw err;
+    }
+  };
+
+  // Obtener personas sembradas en Racimos
+  const getPersonasSembradasRacimo = async () => {
+    try {
+      const response = await api.post("/sembrado/listado/racimo");
+      return response.data.data || [];
+    } catch (err) {
+      error.value = err.message || "Error al cargar personas sembradas en Racimos";
+      console.error("Error en getPersonasSembradasRacimo:", err);
+      throw err;
+    }
+  };
+
+  // Eliminar persona sembrada en UBA
+  const eliminarPersonaSembradaUBA = async (id_persona) => {
+    try {
+      const response = await api.post("/sembrado/listado/uba/eliminar", {
+        id_persona
+      });
+      return response.data;
+    } catch (err) {
+      error.value = err.message || "Error al eliminar persona de UBA";
+      console.error("Error en eliminarPersonaSembradaUBA:", err);
+      throw err;
+    }
+  };
+
+  // Eliminar persona sembrada en Racimo
+  const eliminarPersonaSembradaRacimo = async (id_persona) => {
+    try {
+      const response = await api.post("/sembrado/listado/racimo/eliminar", {
+        id_persona
+      });
+      return response.data;
+    } catch (err) {
+      error.value = err.message || "Error al eliminar persona de Racimo";
+      console.error("Error en eliminarPersonaSembradaRacimo:", err);
       throw err;
     }
   };
@@ -59,9 +111,11 @@ export const useSembradoStore = defineStore("sembrado", () => {
   };
 
   // Cargar personas disponibles para racimo
-  const getPersonasDisponiblesRacimo = async () => {
+  const getPersonasDisponiblesRacimo = async (id_casa) => {
     try {
-      const response = await api.post("/sembrado/racimo/personas");
+      const response = await api.post("/sembrado/racimo/personas", {
+        id_casa
+      });
       return response.data.data || [];
     } catch (err) {
       error.value = err.message || "Error al cargar personas disponibles";
@@ -143,9 +197,11 @@ export const useSembradoStore = defineStore("sembrado", () => {
   };
 
   // Cargar personas disponibles para UBA
-  const getPersonasDisponiblesUBA = async () => {
+  const getPersonasDisponiblesUBA = async (id_alcaldia) => {
     try {
-      const response = await api.post("/sembrado/uba/personas");
+      const response = await api.post("/sembrado/uba/personas", {
+        id_alcaldia
+      });
       return response.data.data || [];
     } catch (err) {
       error.value = err.message || "Error al cargar personas disponibles";
@@ -162,7 +218,8 @@ export const useSembradoStore = defineStore("sembrado", () => {
 
       const payload = {
         id_uba: data.id_uba,
-        persona: data.id_persona
+        persona: data.id_persona,
+        id_alcaldia: data.id_alcaldia
       };
 
       const response = await api.post("/sembrado/uba/guardar", payload);
@@ -190,6 +247,12 @@ export const useSembradoStore = defineStore("sembrado", () => {
     
     // Métodos para catálogos estáticos
     getCasas,
+    
+    // Métodos para listado sembrado
+    getPersonasSembradasUBA,
+    getPersonasSembradasRacimo,
+    eliminarPersonaSembradaUBA,
+    eliminarPersonaSembradaRacimo,
     
     // Métodos para Sembrado de Racimo
     getCoordinacionesRacimo,

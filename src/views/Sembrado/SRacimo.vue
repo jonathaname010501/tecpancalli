@@ -50,7 +50,7 @@ const dropdownStates = ref({
 const fetchCasas = async () => {
   try {
     loading.value.casas = true
-    casas.value = await sembradoStore.getCasas()
+    casas.value = sembradoStore.getCasas()
   } catch (error) {
     mostrarError('Error al cargar casas de gobierno')
   } finally {
@@ -75,7 +75,7 @@ watch(() => form.value.casa, async (newVal) => {
   if (newVal) {
     try {
       loading.value.coordinaciones = true
-      coordinaciones.value = await sembradoStore.getCoordinaciones(newVal)
+      coordinaciones.value = await sembradoStore.getCoordinacionesRacimo(newVal)
     } catch (error) {
       mostrarError('Error al cargar coordinaciones')
     } finally {
@@ -97,11 +97,17 @@ watch(() => form.value.coordinacion, async (newVal) => {
   if (newVal) {
     try {
       loading.value.racimos = true
-      racimos.value = await sembradoStore.getRacimos(newVal)
+      racimos.value = await sembradoStore.getRacimosRacimo(newVal)
+      // Recargar personas disponibles cuando cambia la coordinación
+      if (form.value.casa) {
+        loading.value.personas = true
+        personas.value = await sembradoStore.getPersonasDisponiblesRacimo(form.value.casa)
+      }
     } catch (error) {
-      mostrarError('Error al cargar racimos')
+      mostrarError('Error al cargar datos dependientes')
     } finally {
       loading.value.racimos = false
+      loading.value.personas = false
     }
   }
 })
@@ -113,10 +119,10 @@ watch(() => form.value.racimo, async (newVal) => {
   
   personas.value = []
   
-  if (newVal) {
+  if (newVal && form.value.casa) {
     try {
       loading.value.personas = true
-      personas.value = await sembradoStore.getPersonasDisponibles(newVal)
+      personas.value = await sembradoStore.getPersonasDisponiblesRacimo(form.value.casa)
     } catch (error) {
       mostrarError('Error al cargar personas disponibles')
     } finally {
@@ -144,7 +150,7 @@ const cerrarErrorModal = () => {
 const cerrarSuccessModal = () => {
   showSuccessModal.value = false
   successMessage.value = ''
-  router.push('/')
+  // NO REDIRIGIR - mantenerse en la misma página
 }
 
 const aceptarError = () => {
@@ -155,7 +161,7 @@ const aceptarError = () => {
 const aceptarExito = () => {
   showSuccessModal.value = false
   successMessage.value = ''
-  router.push('/')
+  // NO REDIRIGIR - mantenerse en la misma página
 }
 
 // Funciones de confirmación
@@ -183,13 +189,51 @@ const mostrarConfirmacion = () => {
 const confirmarSembrado = async () => {
   try {
     showModal.value = false
-    await sembradoStore.sembrarPersona({
+    await sembradoStore.sembrarPersonaRacimo({
       id_racimo: form.value.racimo,
       id_persona: form.value.persona
     })
+    
+    // Mostrar mensaje de éxito
     mostrarExito('✅ Persona sembrada exitosamente')
-    // Resetear persona seleccionada después de sembrar
+    
+    // Limpiar solo el select de persona y recargar racimos y personas
     form.value.persona = ''
+    
+    // Recargar racimos disponibles (para que el racimo recién sembrado ya no aparezca)
+    if (form.value.coordinacion) {
+      try {
+        loading.value.racimos = true
+        const racimosActualizados = await sembradoStore.getRacimosRacimo(form.value.coordinacion)
+        racimos.value = racimosActualizados
+        
+        // Si el racimo actual ya no está disponible, limpiarlo
+        const racimoActualSigueExistiendo = racimosActualizados.some(r => r.id == form.value.racimo)
+        if (!racimoActualSigueExistiendo) {
+          form.value.racimo = ''
+          form.value.persona = ''
+          personas.value = []
+          dropdownStates.value.persona = false
+        }
+      } catch (error) {
+        console.error('Error al recargar racimos:', error)
+      } finally {
+        loading.value.racimos = false
+      }
+    }
+    
+    // Recargar personas disponibles
+    if (form.value.casa) {
+      try {
+        loading.value.personas = true
+        personas.value = await sembradoStore.getPersonasDisponiblesRacimo(form.value.casa)
+      } catch (error) {
+        console.error('Error al recargar personas:', error)
+      } finally {
+        loading.value.personas = false
+      }
+    }
+    
   } catch (error) {
     console.error('Error al sembrar:', error)
     mostrarError(error.message || 'Error al sembrar la persona')
@@ -320,6 +364,7 @@ onMounted(async () => {
               variante="primario"
               tamano="grande"
               @click="mostrarConfirmacion"
+              :loading="sembradoStore.loading"
               class="w-full"
             >
               <i class="fas fa-seedling mr-2"></i>
@@ -338,6 +383,7 @@ onMounted(async () => {
       titulo="Confirmar Sembrado"
       mensaje="¿Estás seguro de que deseas sembrar esta persona en el racimo seleccionado?"
       tipo="confirmar"
+      :cargando="sembradoStore.loading"
       @confirmar="confirmarSembrado"
       @cancelar="cancelarSembrado"
       @cerrar="cerrarModal"
