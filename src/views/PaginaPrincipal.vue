@@ -68,7 +68,6 @@ const puedeVerBoveda = computed(() => {
   return userStore.vist?.some((id) => permisosBoveda.includes(id));
 });
 
-
 const bovedaSUser = computed(() => {
   const permisosBovedaSuper = [4];
   return userStore.vist?.some((id) => permisosBovedaSuper.includes(id));
@@ -126,12 +125,15 @@ const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
           </div>
         </div>
       </section>
-
-      <section v-if="puedeVerSembrado">
+      <section
+        class="wrapper mx-auto px-4 py-8 max-w-7xl"
+        v-if="puedeVerSembrado"
+      >
         <ProgramaCard
           to="/sembrado/sinicio"
           titulo="Sembrado"
           descripcion="Siembra Orientadores y Educadores."
+          colorFondo="bg-dorado-100"
         />
       </section>
 
