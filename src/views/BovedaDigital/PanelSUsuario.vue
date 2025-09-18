@@ -149,8 +149,8 @@ const obtenerNombreEtiqueta = (id) => {
 };
 
 const obtenerNombreCasa = (id) => {
-  if (!id) return 'Sin casa';
-  const casa = casas.find(c => c.id_casa === id);
+  if (!id) return "Sin casa";
+  const casa = casas.find((c) => c.id_casa === id);
   return casa ? casa.nombre_completo : `Casa ${id}`;
 };
 
@@ -201,51 +201,51 @@ const limpiarFiltros = () => {
   <Header variante="normal" />
 
   <main class="min-h-screen bg-gray-50">
-    <section class="text-center mx-auto py-8 px-4 max-w-5xl">
+    <section class="text-center mx-auto py-8 px-4">
       <h2 class="titulo-2 text-guinda-100">Panel de Superusuario</h2>
       <p class="cuerpo-1 text-gray-600">
         Acceso directo a todos los archivos almacenados.
       </p>
     </section>
 
-    <!-- Controles de filtro -->
+    <!-- Controles de filtro - REDISEÑO -->
     <section class="px-4 mb-6">
-      <div class="max-w-5xl mx-auto bg-white p-4 rounded-lg shadow-sm border">
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div class="bg-white p-4 rounded-lg shadow-sm border">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <!-- Filtro por nombre de archivo -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Nombre archivo</label
-            >
+          <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Nombre archivo
+            </label>
             <input
               v-model="filtroNombre"
               type="text"
-              placeholder="Nombre del archivo..."
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+              placeholder="Buscar archivo..."
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100 text-sm"
             />
           </div>
 
           <!-- Filtro por nombre de persona -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Nombre persona</label
-            >
+          <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Nombre persona
+            </label>
             <input
               v-model="filtroPersona"
               type="text"
-              placeholder="Nombre de la persona..."
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+              placeholder="Buscar persona..."
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100 text-sm"
             />
           </div>
 
           <!-- Filtro por etiqueta -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Etiqueta</label
-            >
+          <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Etiqueta
+            </label>
             <select
               v-model="filtroEtiqueta"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100 text-sm"
             >
               <option value="">Todas</option>
               <option
@@ -259,13 +259,13 @@ const limpiarFiltros = () => {
           </div>
 
           <!-- Filtro por casa -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Casa</label
-            >
+          <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Casa
+            </label>
             <select
               v-model="filtroCasa"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100 text-sm"
             >
               <option value="">Todas</option>
               <option
@@ -279,14 +279,14 @@ const limpiarFiltros = () => {
           </div>
 
           <!-- Botón para limpiar filtros -->
-          <div class="flex items-end">
+          <div class="lg:col-span-1 flex items-end">
             <Boton
               @click="limpiarFiltros"
               variante="terciario"
               tamano="pequeno"
               class="w-full"
             >
-              Limpiar
+              🧹 Limpiar
             </Boton>
           </div>
         </div>
@@ -301,105 +301,142 @@ const limpiarFiltros = () => {
       <p class="mt-4 text-gray-500">Cargando registros...</p>
     </div>
 
-    <!-- Lista de archivos -->
+    <!-- Lista de archivos - REDISEÑO COMPLETO -->
     <section v-else class="px-4 pb-20">
-      <div class="text-right mb-4 max-w-5xl mx-auto">
-        <strong>Total:</strong> {{ archivosFiltrados.length }} archivos
-        <span
-          v-if="
-            superusuarioStore.listaDeArchivos.length !==
-            archivosFiltrados.length
-          "
-        >
-          (filtrados de {{ superusuarioStore.listaDeArchivos.length }})
-        </span>
+      <div class="mb-4">
+        <div class="text-center sm:text-left mb-2">
+          <strong class="text-gray-700">
+            Total: {{ archivosFiltrados.length }} archivos
+            <span
+              v-if="
+                superusuarioStore.listaDeArchivos.length !==
+                archivosFiltrados.length
+              "
+            >
+              (filtrados de {{ superusuarioStore.listaDeArchivos.length }})
+            </span>
+          </strong>
+        </div>
       </div>
 
-      <ul class="space-y-3 max-w-5xl mx-auto">
-        <li
+      <!-- Lista con diseño en bloque -->
+      <div class="space-y-3">
+        <div
           v-for="arch in archivosFiltrados"
           :key="arch.id"
-          class="bg-white p-4 rounded-lg shadow-sm border flex flex-col sm:flex-row items-center justify-between gap-4 transition-all hover:shadow-md"
+          class="bg-white rounded-lg shadow-sm border transition-all hover:shadow-md hover:bg-gray-50 overflow-hidden"
         >
-          <!-- Información -->
-          <div class="flex items-center gap-4 min-w-0 flex-1">
-            <div
-              class="flex-shrink-0 w-12 h-12 bg-gray-100 flex items-center justify-center rounded-lg"
-            >
-              <span v-if="arch.tipoMime && arch.tipoMime.startsWith('image/')"
-                >🖼️</span
-              >
-              <span v-else-if="arch.tipoMime === 'application/pdf'">📄</span>
-              <span v-else>📁</span>
-            </div>
-
-            <div class="min-w-0 flex-1">
-              <p class="font-medium text-gray-800 truncate">
-                {{ arch.nombre || `Archivo ID:${arch.id}` }}
-              </p>
-              <small class="text-gray-500">
-                Persona:
-                <strong>{{
-                  arch.nombrePersona || `Usuario ID:${arch.usuarioId}`
-                }}</strong>
-                · Casa: {{ obtenerNombreCasa(arch.idCasa) }} ·
-                {{
-                  arch.fecha
-                    ? new Date(arch.fecha).toLocaleString("es-MX")
-                    : "Fecha desconocida"
-                }}
-              </small>
-
-              <!-- Etiquetas visibles con nombres -->
+          <!-- Contenedor principal -->
+          <div class="p-4">
+            <!-- Header del archivo -->
+            <div class="flex items-start gap-3 mb-3">
+              <!-- Ícono grande -->
               <div
-                v-if="arch.etiquetas && arch.etiquetas.length"
-                class="flex flex-wrap gap-1 mt-2"
+                class="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center"
               >
                 <span
-                  v-for="id in arch.etiquetas"
-                  :key="id"
-                  class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+                  class="text-xl"
+                  v-if="arch.tipoMime && arch.tipoMime.startsWith('image/')"
+                  >🖼️</span
                 >
-                  {{ obtenerNombreEtiqueta(Number(id)) }}
-                </span>
+                <span
+                  class="text-xl"
+                  v-else-if="arch.tipoMime === 'application/pdf'"
+                  >📄</span
+                >
+                <span class="text-xl" v-else>📁</span>
+              </div>
+
+              <!-- Información principal -->
+              <div class="flex-1 min-w-0">
+                <h3
+                  class="font-medium text-gray-800 text-base leading-tight break-words"
+                >
+                  {{ arch.nombre || `Archivo ID:${arch.id}` }}
+                </h3>
+                <div class="text-xs text-gray-600 mt-1 space-y-1">
+                  <p>
+                    <strong>Persona:</strong>
+                    {{ arch.nombrePersona || `Usuario ID:${arch.usuarioId}` }}
+                  </p>
+                  <p>
+                    <strong>Casa:</strong> {{ obtenerNombreCasa(arch.idCasa) }}
+                  </p>
+                  <p>
+                    <strong>Fecha:</strong>
+                    {{
+                      arch.fecha
+                        ? new Date(arch.fecha).toLocaleString("es-MX")
+                        : "Fecha desconocida"
+                    }}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Acciones -->
-          <div class="flex gap-2 flex-shrink-0">
-            <Boton
-              @click="abrirSelectorEtiquetas(arch)"
-              variante="terciario"
-              tamano="pequeno"
+            <!-- Etiquetas -->
+            <div
+              v-if="arch.etiquetas && arch.etiquetas.length"
+              class="flex flex-wrap gap-1 mb-4"
             >
-              🏷️ Etiquetas
-            </Boton>
-            <Boton
-              @click="descargarArchivo(arch)"
-              variante="secundario"
-              tamano="pequeno"
-            >
-              ↓ Descargar
-            </Boton>
-            <Boton
-              @click="eliminarArchivo(arch)"
-              variante="peligro"
-              tamano="pequeno"
-            >
-              🗑️ Eliminar
-            </Boton>
+              <span
+                v-for="id in arch.etiquetas"
+                :key="id"
+                class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+              >
+                {{ obtenerNombreEtiqueta(Number(id)) }}
+              </span>
+            </div>
+
+            <!-- Botones de acción - siempre en columna en móvil -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <Boton
+                @click="abrirSelectorEtiquetas(arch)"
+                variante="terciario"
+                tamano="pequeno"
+                class="w-full"
+              >
+                🏷️ Etiquetas
+              </Boton>
+              <Boton
+                @click="descargarArchivo(arch)"
+                variante="secundario"
+                tamano="pequeno"
+                class="w-full"
+              >
+                ⬇️ Descargar
+              </Boton>
+              <Boton
+                @click="eliminarArchivo(arch)"
+                variante="peligro"
+                tamano="pequeno"
+                class="w-full"
+              >
+                🗑️ Eliminar
+              </Boton>
+            </div>
           </div>
-        </li>
+        </div>
 
         <!-- Mensaje cuando no hay resultados -->
-        <li
+        <div
           v-if="archivosFiltrados.length === 0"
-          class="text-center py-8 text-gray-500"
+          class="text-center py-12 bg-white rounded-lg shadow-sm border"
         >
-          <p>No se encontraron archivos que coincidan con los filtros.</p>
-        </li>
-      </ul>
+          <div class="text-gray-400 text-4xl mb-2">📁</div>
+          <p class="text-gray-500">
+            No se encontraron archivos que coincidan con los filtros.
+          </p>
+          <Boton
+            @click="limpiarFiltros"
+            variante="terciario"
+            tamano="pequeno"
+            class="mt-3"
+          >
+            Limpiar filtros
+          </Boton>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -408,45 +445,55 @@ const limpiarFiltros = () => {
     v-if="archivoEtiquetas"
     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
   >
-    <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+    <div
+      class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+    >
       <h3 class="text-lg font-semibold mb-4">Editar Etiquetas</h3>
-      <p class="mb-2">
-        <strong>Archivo:</strong>
-        {{ archivoEtiquetas.nombre || `Archivo ID:${archivoEtiquetas.id}` }}
-      </p>
-      <p class="mb-4 text-sm text-gray-600">
-        Persona:
-        {{
-          archivoEtiquetas.nombrePersona ||
-          `Usuario ID:${archivoEtiquetas.usuarioId}`
-        }}
-      </p>
 
-      <div class="space-y-2 max-h-60 overflow-y-auto p-2">
+      <div class="mb-4 p-3 bg-gray-50 rounded text-sm">
+        <p class="font-medium">
+          {{ archivoEtiquetas.nombre || `Archivo ID:${archivoEtiquetas.id}` }}
+        </p>
+        <p class="text-gray-600 mt-1">
+          Persona:
+          {{
+            archivoEtiquetas.nombrePersona ||
+            `Usuario ID:${archivoEtiquetas.usuarioId}`
+          }}
+        </p>
+      </div>
+
+      <div class="space-y-2 max-h-60 overflow-y-auto p-2 border rounded">
         <label
           v-for="etiqueta in etiquetasDisponibles"
           :key="etiqueta.id"
-          class="flex items-center gap-2"
+          class="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
         >
           <input
             type="checkbox"
             :checked="etiquetasSeleccionadas.includes(etiqueta.id)"
             @change="toggleEtiqueta(etiqueta.id)"
-            class="form-checkbox"
+            class="form-checkbox h-4 w-4 text-blue-600"
           />
-          <span>{{ etiqueta.nombre }}</span>
+          <span class="text-sm">{{ etiqueta.nombre }}</span>
         </label>
       </div>
 
-      <div class="flex justify-end gap-2 mt-6">
+      <div class="flex flex-col sm:flex-row justify-end gap-2 mt-6">
         <Boton
           @click="archivoEtiquetas = null"
           variante="terciario"
           tamano="pequeno"
+          class="w-full sm:w-auto"
         >
           Cancelar
         </Boton>
-        <Boton @click="guardarEtiquetas" variante="primario" tamano="pequeno">
+        <Boton
+          @click="guardarEtiquetas"
+          variante="primario"
+          tamano="pequeno"
+          class="w-full sm:w-auto"
+        >
           Guardar
         </Boton>
       </div>

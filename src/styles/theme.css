@@ -66,6 +66,9 @@
   --color-amarillo-100: #fdc60a; /* Estado alerta activo */
   --color-amarillo-50: #fffde7;  /* Estado alerta inactivo */
   
+  /* Otros colores */
+  --color-azul-100: #73cae6;
+
   /* ESPACIADO (8pt grid) */
   
   --espacio-1: 0.25rem;   /* 4px */

@@ -20,8 +20,8 @@ const archivoEtiquetas = ref(null); // archivo actual al que se le asignan etiqu
 const etiquetasSeleccionadas = ref([]); // etiquetas seleccionadas por el usuario (IDs)
 
 // Estados para ordenamiento
-const ordenActual = ref('fecha'); // 'nombre', 'fecha', 'tipo'
-const direccionOrden = ref('desc'); // 'asc' o 'desc'
+const ordenActual = ref("fecha"); // 'nombre', 'fecha', 'tipo'
+const direccionOrden = ref("desc"); // 'asc' o 'desc'
 
 onMounted(async () => {
   if (authStore.checkAuth()) {
@@ -83,7 +83,7 @@ const verVistaPrevia = (arch) => {
 
 // Obtener nombre de etiqueta por ID
 const obtenerNombreEtiqueta = (id) => {
-  const etiqueta = etiquetasDisponibles.find(e => e.id === id);
+  const etiqueta = etiquetasDisponibles.find((e) => e.id === id);
   return etiqueta ? etiqueta.nombre : `Etiqueta ${id}`;
 };
 
@@ -91,7 +91,7 @@ const obtenerNombreEtiqueta = (id) => {
 const abrirSelectorEtiquetas = (arch) => {
   archivoEtiquetas.value = arch;
   // Asegurarse de que sean números
-  etiquetasSeleccionadas.value = [...arch.etiquetas].map(id => Number(id));
+  etiquetasSeleccionadas.value = [...arch.etiquetas].map((id) => Number(id));
 };
 
 // Toggle etiqueta seleccionada
@@ -120,48 +120,48 @@ const guardarEtiquetas = async () => {
 const cambiarOrden = (campo) => {
   if (ordenActual.value === campo) {
     // Si es el mismo campo, cambiar dirección
-    direccionOrden.value = direccionOrden.value === 'asc' ? 'desc' : 'asc';
+    direccionOrden.value = direccionOrden.value === "asc" ? "desc" : "asc";
   } else {
     // Si es diferente campo, establecer ascendente por defecto
     ordenActual.value = campo;
-    direccionOrden.value = 'asc';
+    direccionOrden.value = "asc";
   }
 };
 
 const obtenerIconoOrden = (campo) => {
-  if (ordenActual.value !== campo) return '↕️';
-  return direccionOrden.value === 'asc' ? '↑' : '↓';
+  if (ordenActual.value !== campo) return "↕️";
+  return direccionOrden.value === "asc" ? "↑" : "↓";
 };
 
 // Computed para archivos ordenados
 const archivosOrdenados = computed(() => {
   if (!almacenamiento.listaDeArchivos) return [];
-  
+
   return [...almacenamiento.listaDeArchivos].sort((a, b) => {
     let valorA, valorB;
-    
+
     switch (ordenActual.value) {
-      case 'nombre':
-        valorA = a.nombre?.toLowerCase() || '';
-        valorB = b.nombre?.toLowerCase() || '';
+      case "nombre":
+        valorA = a.nombre?.toLowerCase() || "";
+        valorB = b.nombre?.toLowerCase() || "";
         break;
-      case 'fecha':
+      case "fecha":
         valorA = new Date(a.fecha);
         valorB = new Date(b.fecha);
         break;
-      case 'tipo':
-        valorA = a.tipoMime?.toLowerCase() || '';
-        valorB = b.tipoMime?.toLowerCase() || '';
+      case "tipo":
+        valorA = a.tipoMime?.toLowerCase() || "";
+        valorB = b.tipoMime?.toLowerCase() || "";
         break;
       default:
         return 0;
     }
-    
+
     if (valorA < valorB) {
-      return direccionOrden.value === 'asc' ? -1 : 1;
+      return direccionOrden.value === "asc" ? -1 : 1;
     }
     if (valorA > valorB) {
-      return direccionOrden.value === 'asc' ? 1 : -1;
+      return direccionOrden.value === "asc" ? 1 : -1;
     }
     return 0;
   });
@@ -169,7 +169,6 @@ const archivosOrdenados = computed(() => {
 
 //Otra pinche excepcion por culpa de David
 const puedeEliminar = userStore.vist.includes(3);
-
 </script>
 
 <template>
@@ -185,7 +184,6 @@ const puedeEliminar = userStore.vist.includes(3);
         Guarda, organiza y accede a tus archivos cuando quieras.
       </p>
 
-      <!-- Botón de subida -->
       <Boton
         @click="subirArchivo"
         variante="primario"
@@ -216,7 +214,7 @@ const puedeEliminar = userStore.vist.includes(3);
             tamano="pequeno"
             class="flex items-center gap-1"
           >
-            Nombre {{ obtenerIconoOrden('nombre') }}
+            Nombre {{ obtenerIconoOrden("nombre") }}
           </Boton>
           <Boton
             @click="cambiarOrden('fecha')"
@@ -224,7 +222,7 @@ const puedeEliminar = userStore.vist.includes(3);
             tamano="pequeno"
             class="flex items-center gap-1"
           >
-            Fecha {{ obtenerIconoOrden('fecha') }}
+            Fecha {{ obtenerIconoOrden("fecha") }}
           </Boton>
           <Boton
             @click="cambiarOrden('tipo')"
@@ -232,7 +230,7 @@ const puedeEliminar = userStore.vist.includes(3);
             tamano="pequeno"
             class="flex items-center gap-1"
           >
-            Tipo {{ obtenerIconoOrden('tipo') }}
+            Tipo {{ obtenerIconoOrden("tipo") }}
           </Boton>
         </div>
       </div>
@@ -246,7 +244,7 @@ const puedeEliminar = userStore.vist.includes(3);
       <p class="mt-4 text-gray-500">Cargando tus archivos...</p>
     </div>
 
-    <!-- Lista de archivos -->
+    <!-- Lista de archivos - REDISEÑO COMPLETO -->
     <section v-else class="px-4 pb-20">
       <div
         v-if="almacenamiento.listaDeArchivos.length === 0"
@@ -256,68 +254,56 @@ const puedeEliminar = userStore.vist.includes(3);
         <p class="text-sm mt-2">Sube tu primer archivo para comenzar.</p>
       </div>
 
-      <!-- Lista responsiva -->
-      <ul class="space-y-3 max-w-3xl mx-auto">
-        <li
+      <!-- Lista con diseño completamente nuevo -->
+      <div class="max-w-3xl mx-auto space-y-3">
+        <div
           v-for="arch in archivosOrdenados"
           :key="arch.id"
-          class="bg-white p-4 rounded-lg shadow-sm border transition-all hover:shadow-md hover:bg-gray-50"
+          class="bg-white rounded-lg shadow-sm border transition-all hover:shadow-md hover:bg-gray-50 overflow-hidden"
         >
-          <!-- Contenedor principal con layout responsivo -->
-          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-            <!-- Información del archivo -->
-            <div class="flex items-start gap-4 min-w-0 flex-1">
-              <!-- Ícono -->
-              <div
-                class="flex-shrink-0 w-12 h-12 bg-gray-100 flex items-center justify-center rounded-lg mt-1"
-              >
-                <span v-if="arch.tipoMime.startsWith('image/')">🖼️</span>
-                <span v-else-if="arch.tipoMime === 'application/pdf'">📄</span>
-                <span v-else>📁</span>
+          <!-- Contenedor principal - diseño en bloque -->
+          <div class="p-4">
+            <!-- Header del archivo -->
+            <div class="flex items-start gap-3 mb-3">
+              <!-- Ícono grande -->
+              <div class="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                <span class="text-xl" v-if="arch.tipoMime.startsWith('image/')">🖼️</span>
+                <span class="text-xl" v-else-if="arch.tipoMime === 'application/pdf'">📄</span>
+                <span class="text-xl" v-else>📁</span>
               </div>
 
-              <!-- Nombre, fecha y etiquetas -->
-              <div class="min-w-0 flex-1">
-                <p
-                  class="font-medium text-gray-800 truncate"
-                  :title="arch.nombre"
-                >
+              <!-- Información principal -->
+              <div class="flex-1 min-w-0">
+                <h3 class="font-medium text-gray-800 text-base leading-tight break-words">
                   {{ arch.nombre }}
+                </h3>
+                <p class="text-xs text-gray-500 mt-1">
+                  Subido el {{ new Date(arch.fecha).toLocaleDateString("es-MX") }}
                 </p>
-                <small class="text-gray-500">
-                  Subido el
-                  {{
-                    new Date(arch.fecha).toLocaleDateString("es-MX", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })
-                  }}
-                </small>
-
-                <!-- Etiquetas visibles -->
-                <div
-                  v-if="arch.etiquetas?.length"
-                  class="flex flex-wrap gap-1 mt-2"
-                >
-                  <span
-                    v-for="id in arch.etiquetas"
-                    :key="id"
-                    class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
-                  >
-                    {{ obtenerNombreEtiqueta(Number(id)) }}
-                  </span>
-                </div>
               </div>
             </div>
 
-            <!-- Acciones - en móvil abajo, en desktop a la derecha -->
-            <div class="flex sm:justify-end gap-2 flex-shrink-0 w-full sm:w-auto">
+            <!-- Etiquetas -->
+            <div
+              v-if="arch.etiquetas?.length"
+              class="flex flex-wrap gap-1 mb-4"
+            >
+              <span
+                v-for="id in arch.etiquetas"
+                :key="id"
+                class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
+              >
+                {{ obtenerNombreEtiqueta(Number(id)) }}
+              </span>
+            </div>
+
+            <!-- Botones de acción - siempre en columna en móvil -->
+            <div class="flex flex-col sm:flex-row gap-2">
               <Boton
                 @click="abrirSelectorEtiquetas(arch)"
                 variante="terciario"
                 tamano="pequeno"
-                class="flex-1 sm:flex-none"
+                class="w-full"
               >
                 🏷️ Etiquetas
               </Boton>
@@ -325,26 +311,24 @@ const puedeEliminar = userStore.vist.includes(3);
                 @click="descargarArchivo(arch)"
                 variante="secundario"
                 tamano="pequeno"
-                title="Descargar archivo"
-                class="flex-1 sm:flex-none"
+                class="w-full"
               >
-                Descargar
+                ⬇️ Descargar
               </Boton>
-              <div v-if="puedeEliminar">
+              <div v-if="puedeEliminar" class="w-full">
                 <Boton
-                @click="eliminarArchivo(arch)"
-                variante="peligro"
-                tamano="pequeno"
-                title="Eliminar archivo"
-                class="flex-1 sm:flex-none"
-              >
-                Eliminar
-              </Boton>
+                  @click="eliminarArchivo(arch)"
+                  variante="peligro"
+                  tamano="pequeno"
+                  class="w-full"
+                >
+                  🗑️ Eliminar
+                </Boton>
               </div>
             </div>
           </div>
-        </li>
-      </ul>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -355,7 +339,7 @@ const puedeEliminar = userStore.vist.includes(3);
   >
     <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
       <h3 class="text-lg font-semibold mb-4">Asignar Etiquetas</h3>
-      <p class="mb-2">
+      <p class="mb-2 text-sm">
         <strong>Archivo:</strong> {{ archivoEtiquetas.nombre }}
       </p>
 
@@ -363,15 +347,15 @@ const puedeEliminar = userStore.vist.includes(3);
         <label
           v-for="etiqueta in etiquetasDisponibles"
           :key="etiqueta.id"
-          class="flex items-center gap-2"
+          class="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
         >
           <input
             type="checkbox"
             :checked="etiquetasSeleccionadas.includes(etiqueta.id)"
             @change="toggleEtiqueta(etiqueta.id)"
-            class="form-checkbox"
+            class="form-checkbox h-4 w-4 text-blue-600"
           />
-          <span>{{ etiqueta.nombre }}</span>
+          <span class="text-sm">{{ etiqueta.nombre }}</span>
         </label>
       </div>
 

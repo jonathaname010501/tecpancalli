@@ -136,6 +136,16 @@ const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
           colorFondo="bg-dorado-100"
         />
       </section>
+      <section
+        class="wrapper mx-auto px-4 py-8 max-w-7xl"
+      >
+        <ProgramaCard
+          to="/operativotlaloque/cedula"
+          titulo="Cedula"
+          descripcion="Operativo Tlaloque"
+          colorFondo="bg-azul-100"
+        />
+      </section>
 
       <section
         v-if="!puedeVerAuxilioEscolar && !puedeVerBoveda"

@@ -17,6 +17,11 @@ const props = defineProps({
     type: String,
     default: 'geolocalizacion', // 'geolocalizacion' o 'visualizacion'
     validator: (value) => ['geolocalizacion', 'visualizacion'].includes(value)
+  },
+  // Nueva prop para habilitar pinpoint
+  permitePinpoint: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -64,13 +69,13 @@ const initMap = (position) => {
       center: userLocation,
       zoom: 16,
       zoomControl: false,
-      dragging: props.modo === 'geolocalizacion',
-      touchZoom: props.modo === 'geolocalizacion',
-      scrollWheelZoom: props.modo === 'geolocalizacion',
-      doubleClickZoom: props.modo === 'geolocalizacion',
-      boxZoom: props.modo === 'geolocalizacion',
-      keyboard: props.modo === 'geolocalizacion',
-      tap: props.modo === 'geolocalizacion',
+      dragging: props.modo === 'geolocalizacion' || props.permitePinpoint,
+      touchZoom: props.modo === 'geolocalizacion' || props.permitePinpoint,
+      scrollWheelZoom: props.modo === 'geolocalizacion' || props.permitePinpoint,
+      doubleClickZoom: props.modo === 'geolocalizacion' || props.permitePinpoint,
+      boxZoom: props.modo === 'geolocalizacion' || props.permitePinpoint,
+      keyboard: props.modo === 'geolocalizacion' || props.permitePinpoint,
+      tap: props.modo === 'geolocalizacion' || props.permitePinpoint,
       attributionControl: false
     };
 
@@ -83,9 +88,34 @@ const initMap = (position) => {
 
     markerInstance = L.marker(userLocation).addTo(mapInstance);
 
+    // Agregar evento de click para pinpoint si está habilitado
+    if (props.permitePinpoint) {
+      mapInstance.on('click', handleMapClick);
+    }
+
     setTimeout(() => {
       mapInstance.invalidateSize();
     }, 100);
+  });
+};
+
+// Manejar click en el mapa para pinpoint
+const handleMapClick = (e) => {
+  if (!props.permitePinpoint) return;
+  
+  // Remover marker anterior si existe
+  if (markerInstance) {
+    mapInstance.removeLayer(markerInstance);
+  }
+  
+  // Crear nuevo marker en la posición clickeada
+  markerInstance = L.marker(e.latlng).addTo(mapInstance);
+  
+  // Emitir las nuevas coordenadas
+  emit('coords-updated', {
+    lat: e.latlng.lat,
+    lng: e.latlng.lng,
+    accuracy: 0 // precisión manual
   });
 };
 
@@ -212,6 +242,13 @@ onUnmounted(() => {
     <!-- Contenedor del mapa -->
     <div v-if="state.coords && !state.loading" class="map-container">
       <div id="miniMap" class="mini-map"></div>
+      <!-- Indicador de modo pinpoint -->
+      <div 
+        v-if="permitePinpoint" 
+        class="pinpoint-indicator"
+      >
+        📍 Haz clic en el mapa para seleccionar ubicación
+      </div>
     </div>
   </div>
 </template>
@@ -270,5 +307,18 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   background-color: #f5f5f5;
+}
+
+.pinpoint-indicator {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  z-index: 1000;
+  pointer-events: none;
 }
 </style>

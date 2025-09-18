@@ -68,7 +68,7 @@ const puedeSembrar = computed(() => userStore.vist?.includes(4) ?? false);
               colorFondo="bg-verde-100"
             />
             <ProgramaCard
-              to="/sembrado/porcasa"
+              to="/sembrado/listados"
               titulo="Por Casa de Gobierno"
               descripcion="Personas ya sembradas por Casa de Gobierno."
               colorFondo="bg-verde-100"

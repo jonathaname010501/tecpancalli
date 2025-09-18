@@ -102,14 +102,20 @@ const routes = [
   },
   {
     path: "/sembrado/disponibles",
-    name: "SembradoUBA",
+    name: "ListadoDisponibles",
     component: () => import("@/views/Sembrado/Disponibles.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/sembrado/listados",
-    name: "SembradoUBA",
+    name: "Listados",
     component: () => import("@/views/Sembrado/Listados.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/operativotlaloque/cedula",
+    name: "OTCedula",
+    component: () => import("@/views/OperativoTlaloque/Cedula.vue"),
     meta: { requiresAuth: true },
   },
   // Ruta para manejar 404
