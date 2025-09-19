@@ -65,6 +65,7 @@
   --color-verde-50: #b8e6cb;    /* Estado correcto inactivo */
   --color-amarillo-100: #fdc60a; /* Estado alerta activo */
   --color-amarillo-50: #fffde7;  /* Estado alerta inactivo */
+  --color-rojo-semaforo: #ff2525;
   
   /* Otros colores */
   --color-azul-100: #73cae6;
