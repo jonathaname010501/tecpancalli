@@ -1,10 +1,19 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useForm, Field, ErrorMessage } from "vee-validate";
+import { useSolicitudStore } from "@/stores/solicitud";
+import { useUserStore } from "@/stores/persona";
+import { useAuthStore } from "@/stores/auth";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 import GeoLocalizacion from "@/components/GeoLocalizacion.vue";
+import casas from "@/assets/data/delegaciones.json";
+
+// Stores
+const authStore = useAuthStore();
+const userStore = useUserStore();
+const solicitudStore = useSolicitudStore();
 
 // Estados reactivos
 const evidenciaRef = ref(null);
@@ -37,7 +46,29 @@ const validateCP = (value) => {
 // Formulario
 const { handleSubmit, errors, isSubmitting, resetForm, values } = useForm();
 
+// Verificar autenticación al montar
+onMounted(() => {
+  if (!authStore.checkAuth()) {
+    // Redirigir al login o mostrar mensaje
+    errorMessage.value = "Debe iniciar sesión para enviar una solicitud";
+    showErrorModal.value = true;
+    return;
+  }
+
+  // Cargar datos del usuario si no están cargados
+  if (!userStore.nombre) {
+    userStore.fetchUserData();
+  }
+});
+
 const onSubmit = handleSubmit(async (values) => {
+  // Validar que el usuario esté cargado
+  if (!userStore.nombre || !userStore.casa) {
+    errorMessage.value = "Error: datos del usuario no disponibles";
+    showErrorModal.value = true;
+    return;
+  }
+
   // Validar ubicaciones
   if (!ubicacionDomicilio.value) {
     errorUbicacionDomicilio.value = "Debe seleccionar la ubicación del domicilio";
@@ -54,40 +85,44 @@ const onSubmit = handleSubmit(async (values) => {
   }
 
   try {
-    const formData = new FormData();
+    // Generar prefijo del folio en el frontend
+    const hoy = new Date();
+    const yyyymmdd = [
+      hoy.getFullYear(),
+      String(hoy.getMonth() + 1).padStart(2, '0'),
+      String(hoy.getDate()).padStart(2, '0')
+    ].join('');
 
-    // Agregar todos los campos de texto
-    Object.keys(values).forEach(key => {
-      if (key !== 'evidencia') {
-        formData.append(key, values[key]);
-      }
-    });
+    // Buscar la casa en el archivo de delegaciones
+    const casaSeleccionada = casas.find(casa => casa.id_casa === userStore.casa);
+    const nombre_casa = casaSeleccionada ? casaSeleccionada.nombre_casa : "DESC";
 
-    // Agregar coordenadas
-    formData.append('lat_domicilio', ubicacionDomicilio.value.latitud);
-    formData.append('lng_domicilio', ubicacionDomicilio.value.longitud);
-    formData.append('lat_solicitud', ubicacionSolicitud.value.latitud);
-    formData.append('lng_solicitud', ubicacionSolicitud.value.longitud);
+    const prefijo_folio = `${userStore.nombre}${nombre_casa}${yyyymmdd}`;
+    console.log("Prefijo del folio generado:", prefijo_folio);
 
-    // Agregar evidencias
-    if (values.evidencia && values.evidencia.length > 0) {
-      for (let i = 0; i < values.evidencia.length; i++) {
-        formData.append('evidencia', values.evidencia[i]);
-      }
-    }
-
-    console.log("Formulario enviado:", {
+    // Preparar datos para enviar
+    const datosParaEnviar = {
       ...values,
       lat_domicilio: ubicacionDomicilio.value.latitud,
       lng_domicilio: ubicacionDomicilio.value.longitud,
       lat_solicitud: ubicacionSolicitud.value.latitud,
-      lng_solicitud: ubicacionSolicitud.value.longitud
-    });
+      lng_solicitud: ubicacionSolicitud.value.longitud,
+      prefijo_folio: prefijo_folio
+    };
 
-    showSuccessModal.value = true;
+    // Enviar a través de la store
+    const respuesta = await solicitudStore.guardarSolicitud(datosParaEnviar);
+
+    if (respuesta.success) {
+      console.log("Solicitud guardada con folio:", respuesta.folio);
+      showSuccessModal.value = true;
+    } else {
+      throw new Error(respuesta.message || "Error al guardar la solicitud");
+    }
   } catch (error) {
-    errorMessage.value = "Error al enviar el formulario";
+    errorMessage.value = error.message || "Error al enviar el formulario";
     showErrorModal.value = true;
+    console.error("Error en onSubmit:", error);
   }
 });
 
@@ -457,6 +492,12 @@ const handleCoordsSolicitud = (coords) => {
                   <input type="file" ref="evidenciaRef" name="evidencia"
                     accept="image/jpeg,image/jpg,image/png,application/pdf" multiple class="hidden"
                     @change="handleEvidenciaChange" />
+
+                  <!-- Campo oculto para VeeValidate -->
+                  <Field name="evidencia" v-slot="{ field }">
+                    <input type="hidden" v-bind="field" :value="evidenciaPreview.map(item => item.file)" />
+                  </Field>
+
                   <button type="button" @click="$refs.evidenciaRef.click()"
                     class="text-guinda-100 hover:text-dorado-100 flex flex-col items-center justify-center w-full py-4">
                     <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
