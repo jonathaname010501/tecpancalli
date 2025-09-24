@@ -561,7 +561,7 @@ const handleCoordsSolicitud = (coords) => {
 
     <!-- Modal de éxito con folio -->
     <div v-if="showSuccessModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div class="bg-blanco rounded-lg shadow-lg p-6 w-full max-w-sm">
+      <div class="bg-blanco rounded-lg shadow-lg p-10 w-full max-w-md">
         <div class="text-center">
           <div class="text-4xl mb-4">✅</div>
           <h3 class="text-xl font-semibold mb-3 font-titulo">¡Solicitud enviada!</h3>
@@ -572,7 +572,7 @@ const handleCoordsSolicitud = (coords) => {
           <!-- Mostrar folio -->
           <div class="bg-gris-10 rounded-lg p-4 mb-4">
             <p class="text-sm text-gris-600 mb-1">Folio de seguimiento:</p>
-            <p class="font-mono font-bold text-guinda-100 text-lg break-all">
+            <p class="font-mono font-bold text-guinda-100 titulo-2 break-all px-2">
               {{ folioGenerado }}
             </p>
           </div>
