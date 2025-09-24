@@ -10,6 +10,8 @@ import Boton from "@/components/Boton.vue";
 import GeoLocalizacion from "@/components/GeoLocalizacion.vue";
 import casas from "@/assets/data/delegaciones.json";
 
+const folioGenerado = ref('');
+
 // Stores
 const authStore = useAuthStore();
 const userStore = useUserStore();
@@ -101,19 +103,19 @@ const onSubmit = handleSubmit(async (values) => {
 
     // Crear FormData manualmente (¡como en la bóveda digital!)
     const formData = new FormData();
-    
+
     // Agregar todos los campos de texto
     Object.keys(values).forEach(key => {
       formData.append(key, values[key]);
     });
-    
+
     // Agregar coordenadas
     formData.append('lat_domicilio', ubicacionDomicilio.value.latitud);
     formData.append('lng_domicilio', ubicacionDomicilio.value.longitud);
     formData.append('lat_solicitud', ubicacionSolicitud.value.latitud);
     formData.append('lng_solicitud', ubicacionSolicitud.value.longitud);
     formData.append('prefijo_folio', prefijo_folio);
-    
+
     // Agregar archivos (¡como en la bóveda digital!)
     if (evidenciaPreview.value.length > 0) {
       evidenciaPreview.value.forEach(item => {
@@ -125,6 +127,7 @@ const onSubmit = handleSubmit(async (values) => {
     const respuesta = await solicitudStore.guardarSolicitud(formData);
 
     if (respuesta.success) {
+      folioGenerado.value = respuesta.folio; // ← Guardar el folio
       showSuccessModal.value = true;
     } else {
       throw new Error(respuesta.message || "Error al guardar la solicitud");
@@ -181,9 +184,9 @@ const limpiarFormulario = () => {
   if (evidenciaRef.value) evidenciaRef.value.value = "";
 };
 
-// Cerrar modales
 const cerrarSuccessModal = () => {
   showSuccessModal.value = false;
+  folioGenerado.value = ''; // ← Limpiar el folio
   limpiarFormulario();
 };
 
@@ -556,15 +559,24 @@ const handleCoordsSolicitud = (coords) => {
       </div>
     </section>
 
-    <!-- Modal de éxito -->
+    <!-- Modal de éxito con folio -->
     <div v-if="showSuccessModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div class="bg-blanco rounded-lg shadow-lg p-6 w-full max-w-sm">
         <div class="text-center">
           <div class="text-4xl mb-4">✅</div>
-          <h3 class="text-xl font-semibold mb-2 font-titulo">¡Solicitud enviada!</h3>
-          <p class="text-gris-80 mb-6 font-contenido">
+          <h3 class="text-xl font-semibold mb-3 font-titulo">¡Solicitud enviada!</h3>
+          <p class="text-gris-80 mb-4 font-contenido">
             Tu solicitud ha sido registrada correctamente.
           </p>
+
+          <!-- Mostrar folio -->
+          <div class="bg-gris-10 rounded-lg p-4 mb-4">
+            <p class="text-sm text-gris-600 mb-1">Folio de seguimiento:</p>
+            <p class="font-mono font-bold text-guinda-100 text-lg break-all">
+              {{ folioGenerado }}
+            </p>
+          </div>
+
           <Boton @click="cerrarSuccessModal" variante="primario" tamano="grande" class="w-full">
             Aceptar
           </Boton>

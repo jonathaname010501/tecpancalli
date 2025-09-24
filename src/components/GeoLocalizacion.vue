@@ -156,8 +156,8 @@ const getLocation = () => {
   // Coordenadas por defecto (CDMX)
   const defaultPosition = {
     coords: {
-      latitude: 19.4326,
-      longitude: -99.1332,
+      latitude: 19.332739,
+      longitude: -99.143583,
       accuracy: 0
     }
   };
