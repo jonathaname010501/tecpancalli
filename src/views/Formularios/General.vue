@@ -98,23 +98,33 @@ const onSubmit = handleSubmit(async (values) => {
     const nombre_casa = casaSeleccionada ? casaSeleccionada.nombre_casa : "DESC";
 
     const prefijo_folio = `${userStore.nombre}${nombre_casa}${yyyymmdd}`;
-    console.log("Prefijo del folio generado:", prefijo_folio);
 
-    // Preparar datos para enviar
-    const datosParaEnviar = {
-      ...values,
-      lat_domicilio: ubicacionDomicilio.value.latitud,
-      lng_domicilio: ubicacionDomicilio.value.longitud,
-      lat_solicitud: ubicacionSolicitud.value.latitud,
-      lng_solicitud: ubicacionSolicitud.value.longitud,
-      prefijo_folio: prefijo_folio
-    };
+    // Crear FormData manualmente (¡como en la bóveda digital!)
+    const formData = new FormData();
+    
+    // Agregar todos los campos de texto
+    Object.keys(values).forEach(key => {
+      formData.append(key, values[key]);
+    });
+    
+    // Agregar coordenadas
+    formData.append('lat_domicilio', ubicacionDomicilio.value.latitud);
+    formData.append('lng_domicilio', ubicacionDomicilio.value.longitud);
+    formData.append('lat_solicitud', ubicacionSolicitud.value.latitud);
+    formData.append('lng_solicitud', ubicacionSolicitud.value.longitud);
+    formData.append('prefijo_folio', prefijo_folio);
+    
+    // Agregar archivos (¡como en la bóveda digital!)
+    if (evidenciaPreview.value.length > 0) {
+      evidenciaPreview.value.forEach(item => {
+        formData.append('evidencia', item.file);
+      });
+    }
 
     // Enviar a través de la store
-    const respuesta = await solicitudStore.guardarSolicitud(datosParaEnviar);
+    const respuesta = await solicitudStore.guardarSolicitud(formData);
 
     if (respuesta.success) {
-      console.log("Solicitud guardada con folio:", respuesta.folio);
       showSuccessModal.value = true;
     } else {
       throw new Error(respuesta.message || "Error al guardar la solicitud");

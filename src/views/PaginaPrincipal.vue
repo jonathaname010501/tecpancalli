@@ -49,6 +49,12 @@ onMounted(async () => {
 const puedeVerForms = computed(() => userStore.forms?.length > 0);
 const puedeVerVistas = computed(() => userStore.vist?.length > 0);
 
+const puedeVerFormGeneral = computed(() => {
+  const tieneEnVist = userStore.vist?.includes(5);
+  const tieneEnForms = userStore.forms?.includes(5);
+  return tieneEnVist || tieneEnForms;
+});
+
 const puedeVerAuxilioEscolar = computed(() => {
   const permisosAuxilioEscolarVistas = [1, 2];
   const permisosAuxilioEscolarForms = [1, 2, 3];
@@ -97,12 +103,8 @@ const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
         <h2 class="titulo-2 mx-auto text-guinda-100 text-center">Programas</h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
-            <ProgramaCard
-              to="/auxilio-escolar/auxescinicio"
-              :imagen-fondo="portada3"
-              titulo="Auxilio Escolar"
-              descripcion="Accede a los formularios y reportes del programa."
-            />
+            <ProgramaCard to="/auxilio-escolar/auxescinicio" :imagen-fondo="portada3" titulo="Auxilio Escolar"
+              descripcion="Accede a los formularios y reportes del programa." />
           </div>
         </div>
       </section>
@@ -111,46 +113,25 @@ const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
         <h2 class="titulo-2 mx-auto text-dorado-100 text-center">Otros</h2>
         <div class="wrapper mx-auto px-4 py-8 max-w-7xl">
           <div class="grid grid-cols-1 gap-6">
-            <ProgramaCard
-              to="/boveda"
-              titulo="Bóveda Digital"
-              descripcion="Guarda archivos de forma centralizada."
-            />
-            <ProgramaCard
-              v-if="bovedaSUser"
-              to="/bovedasusuario"
-              titulo="Bóveda Digital: Super Usuario"
-              descripcion="Consulta los archivos guardados."
-            />
+            <ProgramaCard to="/boveda" titulo="Bóveda Digital" descripcion="Guarda archivos de forma centralizada." />
+            <ProgramaCard v-if="bovedaSUser" to="/bovedasusuario" titulo="Bóveda Digital: Super Usuario"
+              descripcion="Consulta los archivos guardados." />
           </div>
         </div>
       </section>
-      <section
-        class="wrapper mx-auto px-4 py-8 max-w-7xl"
-        v-if="puedeVerSembrado"
-      >
-        <ProgramaCard
-          to="/sembrado/sinicio"
-          titulo="Sembrado"
-          descripcion="Siembra Orientadores y Educadores."
-          colorFondo="bg-dorado-100"
-        />
-      </section>
-      <section
-        class="wrapper mx-auto px-4 py-8 max-w-7xl"
-      >
-        <ProgramaCard
-          to="/operativotlaloque/cedula"
-          titulo="Cedula"
-          descripcion="Operativo Tlaloque"
-          colorFondo="bg-azul-100"
-        />
+      <section class="wrapper mx-auto px-4 py-8 max-w-7xl" v-if="puedeVerSembrado">
+        <ProgramaCard to="/sembrado/sinicio" titulo="Sembrado" descripcion="Siembra Orientadores y Educadores."
+          colorFondo="bg-dorado-100" />
       </section>
 
-      <section
-        v-if="!puedeVerAuxilioEscolar && !puedeVerBoveda"
-        class="text-center py-10"
-      >
+      <section v-if="puedeVerFormGeneral" class="wrapper mx-auto px-4 py-8 max-w-7xl">
+        <div class="grid grid-cols-1 gap-6">
+          <ProgramaCard to="/formularios/general" titulo="Solicitudes"
+            descripcion="Casa de Gobierno" colorFondo="bg-guinda-100" />
+        </div>
+      </section>
+
+      <section v-if="!puedeVerAuxilioEscolar && !puedeVerBoveda && !puedeVerFormGeneral" class="text-center py-10">
         <div class="max-w-2xl mx-auto">
           <h3 class="titulo-3 text-guinda-100 mb-4">
             No tienes programas asignados
@@ -180,7 +161,7 @@ const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
   padding: 2rem 1rem;
 }
 
-.wrapper > .grid {
+.wrapper>.grid {
   display: grid;
   gap: 1.5rem;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
