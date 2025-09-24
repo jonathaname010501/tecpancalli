@@ -1,3 +1,20 @@
+<script setup>
+import Header from "../components/Header.vue";
+import Footer from "../components/Footer.vue";
+import { useUserStore } from "@/stores/persona";
+import { useAuthStore } from "@/stores/auth";
+import { onMounted } from "vue";
+
+const authStore = useAuthStore();
+const userStore = useUserStore();
+
+onMounted(async () => {
+  if (authStore.checkAuth()) {
+    await userStore.fetchUserData();
+    await userStore.fetchModules();
+  }
+});
+</script>
 <template>
   <Header variante="normal" />
   <main class="min-h-screen">
