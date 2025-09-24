@@ -306,7 +306,7 @@ watch(userLocation, (newLocation) => {
   <main class="min-h-screen bg-gray-50">
     <!-- Sección de bienvenida -->
     <section class="text-center mx-auto py-6 px-4">
-      <h2 class="text-2xl font-bold text-guinda-100 mb-2">Operativo Tlaloque</h2>
+      <h1 class="titulo-1 font-bold text-guinda-100 mb-2">Operativo Tlaloque</h1>
       <p class="text-gray-600 mb-4">Cédula de daños por inundación.</p>
       <div class="bg-red-50 border border-red-200 rounded-lg p-3 mx-2">
         <p class="text-red-700 text-sm font-medium">

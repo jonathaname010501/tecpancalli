@@ -118,6 +118,12 @@ const routes = [
     component: () => import("@/views/OperativoTlaloque/Cedula.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: "/formularios/general",
+    name: "FormularioGeneral",
+    component: () => import("@/views/Formularios/General.vue"),
+    meta: { requiresAuth: true },
+  },
   // Ruta para manejar 404
   {
     path: "/:pathMatch(.*)*",

@@ -1,9 +1,9 @@
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick, defineProps, defineEmits } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick, defineProps, defineEmits, computed } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Props para recibir coordenadas y modo
+// Props (mantenidas 100% iguales)
 const props = defineProps({
   lat: {
     type: Number,
@@ -15,10 +15,9 @@ const props = defineProps({
   },
   modo: {
     type: String,
-    default: 'geolocalizacion', // 'geolocalizacion' o 'visualizacion'
+    default: 'geolocalizacion',
     validator: (value) => ['geolocalizacion', 'visualizacion'].includes(value)
   },
-  // Nueva prop para habilitar pinpoint
   permitePinpoint: {
     type: Boolean,
     default: false
@@ -27,7 +26,7 @@ const props = defineProps({
 
 const emit = defineEmits(['coords-updated']);
 
-// Solución para el icono marker de Leaflet
+// Solución para el icono marker de Leaflet (mantenida)
 const initLeafletIcons = () => {
   delete L.Icon.Default.prototype._getIconUrl;
   L.Icon.Default.mergeOptions({
@@ -39,6 +38,7 @@ const initLeafletIcons = () => {
 
 initLeafletIcons();
 
+// Estado (mantenido, pero mejor tipado)
 const state = ref({
   loading: true,
   error: null,
@@ -46,18 +46,24 @@ const state = ref({
   accuracy: null
 });
 
-let mapInstance = null;
-let markerInstance = null;
+// ✅ NUEVO: ID único por instancia
+const mapId = ref('map-' + Math.random().toString(36).substring(2, 9));
+
+// ✅ NUEVO: Instancias de mapa y marcador como refs (no variables globales)
+const mapInstance = ref(null);
+const markerInstance = ref(null);
 
 // Inicializa el mapa con una posición
 const initMap = (position) => {
   nextTick(() => {
-    const container = document.getElementById('miniMap');
+    // ✅ Usar el ID único
+    const container = document.getElementById(mapId.value);
     if (!container) {
       state.value.error = 'Error al inicializar el mapa: contenedor no encontrado';
       return;
     }
 
+    // Limpiar mapa anterior si existe
     if (container._leaflet_map) {
       container._leaflet_map.remove();
     }
@@ -79,22 +85,26 @@ const initMap = (position) => {
       attributionControl: false
     };
 
-    mapInstance = L.map('miniMap', mapOptions);
+    // ✅ Asignar a ref
+    mapInstance.value = L.map(mapId.value, mapOptions);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: ''
-    }).addTo(mapInstance);
+    }).addTo(mapInstance.value);
 
-    markerInstance = L.marker(userLocation).addTo(mapInstance);
+    // ✅ Asignar a ref
+    markerInstance.value = L.marker(userLocation).addTo(mapInstance.value);
 
     // Agregar evento de click para pinpoint si está habilitado
     if (props.permitePinpoint) {
-      mapInstance.on('click', handleMapClick);
+      mapInstance.value.on('click', handleMapClick);
     }
 
     setTimeout(() => {
-      mapInstance.invalidateSize();
+      if (mapInstance.value) {
+        mapInstance.value.invalidateSize();
+      }
     }, 100);
   });
 };
@@ -104,12 +114,12 @@ const handleMapClick = (e) => {
   if (!props.permitePinpoint) return;
   
   // Remover marker anterior si existe
-  if (markerInstance) {
-    mapInstance.removeLayer(markerInstance);
+  if (markerInstance.value) {
+    mapInstance.value.removeLayer(markerInstance.value);
   }
   
   // Crear nuevo marker en la posición clickeada
-  markerInstance = L.marker(e.latlng).addTo(mapInstance);
+  markerInstance.value = L.marker(e.latlng).addTo(mapInstance.value);
   
   // Emitir las nuevas coordenadas
   emit('coords-updated', {
@@ -119,7 +129,7 @@ const handleMapClick = (e) => {
   });
 };
 
-// Manejo de errores de geolocalización
+// Manejo de errores de geolocalización (mantenido)
 const handleGeolocationError = (error) => {
   let message = 'Error al obtener la ubicación';
   switch(error.code) {
@@ -143,8 +153,42 @@ const handleGeolocationError = (error) => {
 
 // Obtiene la ubicación según el modo
 const getLocation = () => {
+  // Coordenadas por defecto (CDMX)
+  const defaultPosition = {
+    coords: {
+      latitude: 19.4326,
+      longitude: -99.1332,
+      accuracy: 0
+    }
+  };
+
+  // Si es modo 'pinpoint', NO intentamos geolocalizar → usamos default o props
+  if (props.modo === 'pinpoint') {
+    let initialPosition = defaultPosition;
+    
+    // Si se pasaron lat/lng por props, usarlas
+    if (props.lat !== null && props.lng !== null) {
+      initialPosition = {
+        coords: {
+          latitude: props.lat,
+          longitude: props.lng,
+          accuracy: 0
+        }
+      };
+    }
+
+    state.value = { 
+      loading: false, 
+      error: null,
+      coords: [initialPosition.coords.latitude, initialPosition.coords.longitude],
+      accuracy: 0
+    };
+    initMap(initialPosition);
+    return;
+  }
+
+  // Si es modo 'visualizacion' y tenemos coords, usarlas
   if (props.modo === 'visualizacion' && props.lat && props.lng) {
-    // Modo visualización: usar coordenadas pasadas
     const fakePosition = {
       coords: {
         latitude: props.lat,
@@ -162,7 +206,7 @@ const getLocation = () => {
     return;
   }
 
-  // Modo geolocalización
+  // Para modo 'geolocalizacion': intentamos ubicación real
   state.value = { 
     loading: true, 
     error: null,
@@ -170,18 +214,44 @@ const getLocation = () => {
     accuracy: null
   };
 
+  // Si no hay soporte de geolocalización, usar default
   if (!navigator.geolocation) {
     state.value = { 
       loading: false, 
-      error: 'Geolocalización no es soportada por tu navegador.',
-      coords: null,
-      accuracy: null
+      error: 'Geolocalización no soportada. Mostrando ubicación predeterminada.',
+      coords: [defaultPosition.coords.latitude, defaultPosition.coords.longitude],
+      accuracy: 0
     };
+    initMap(defaultPosition);
+    emit('coords-updated', {
+      lat: defaultPosition.coords.latitude,
+      lng: defaultPosition.coords.longitude,
+      accuracy: 0
+    });
     return;
   }
 
+  // Timeout para evitar bloqueo (8 segundos)
+  const timeoutId = setTimeout(() => {
+    console.warn('Geolocalización: timeout alcanzado, usando ubicación por defecto');
+    state.value = { 
+      loading: false, 
+      error: 'Tiempo de espera agotado. Mostrando ubicación predeterminada.',
+      coords: [defaultPosition.coords.latitude, defaultPosition.coords.longitude],
+      accuracy: 0
+    };
+    initMap(defaultPosition);
+    emit('coords-updated', {
+      lat: defaultPosition.coords.latitude,
+      lng: defaultPosition.coords.longitude,
+      accuracy: 0
+    });
+  }, 8000);
+
+  // Intentar obtener ubicación real
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      clearTimeout(timeoutId);
       state.value = { 
         loading: false, 
         error: null,
@@ -195,7 +265,28 @@ const getLocation = () => {
         accuracy: position.coords.accuracy
       });
     },
-    handleGeolocationError,
+    (error) => {
+      clearTimeout(timeoutId);
+      handleGeolocationError(error);
+      
+      // Después de error, usar ubicación por defecto
+      setTimeout(() => {
+        if (state.value.error && !state.value.coords) {
+          state.value = { 
+            loading: false, 
+            error: state.value.error + ' Mostrando ubicación predeterminada.',
+            coords: [defaultPosition.coords.latitude, defaultPosition.coords.longitude],
+            accuracy: 0
+          };
+          initMap(defaultPosition);
+          emit('coords-updated', {
+            lat: defaultPosition.coords.latitude,
+            lng: defaultPosition.coords.longitude,
+            accuracy: 0
+          });
+        }
+      }, 1000);
+    },
     {
       enableHighAccuracy: true,
       maximumAge: 0,
@@ -204,23 +295,25 @@ const getLocation = () => {
   );
 };
 
-// Manejo de redimensionamiento
+// Manejo de redimensionamiento (actualizado para usar ref)
 const handleResize = () => {
-  if (mapInstance) {
-    mapInstance.invalidateSize();
+  if (mapInstance.value) {
+    mapInstance.value.invalidateSize();
   }
 };
 
+// Lifecycle (actualizado para limpiar refs)
 onMounted(() => {
   getLocation();
   window.addEventListener('resize', handleResize);
 });
 
 onUnmounted(() => {
-  if (mapInstance) {
-    mapInstance.remove();
-    mapInstance = null;
+  if (mapInstance.value) {
+    mapInstance.value.remove();
+    mapInstance.value = null;
   }
+  markerInstance.value = null;
   window.removeEventListener('resize', handleResize);
 });
 </script>
@@ -241,7 +334,8 @@ onUnmounted(() => {
 
     <!-- Contenedor del mapa -->
     <div v-if="state.coords && !state.loading" class="map-container">
-      <div id="miniMap" class="mini-map"></div>
+      <!-- ✅ Usar ID único -->
+      <div :id="mapId" class="mini-map"></div>
       <!-- Indicador de modo pinpoint -->
       <div 
         v-if="permitePinpoint" 
