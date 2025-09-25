@@ -1,0 +1,23 @@
+[
+  {"id_casa": 1, "nombre_casa": "AOB-A"},
+  {"id_casa": 2, "nombre_casa": "AZC-A"},
+  {"id_casa": 3, "nombre_casa": "BJU-A"},
+  {"id_casa": 4, "nombre_casa": "COY-A"},
+  {"id_casa": 5, "nombre_casa": "CUJ-A"},
+  {"id_casa": 6, "nombre_casa": "CUH-A"},
+  {"id_casa": 7, "nombre_casa": "GAM-A"},
+  {"id_casa": 8, "nombre_casa": "GAM-B"},
+  {"id_casa": 9, "nombre_casa": "GAM-C"},
+  {"id_casa": 10, "nombre_casa": "IZC-A"},
+  {"id_casa": 11, "nombre_casa": "IZP-A"},
+  {"id_casa": 12, "nombre_casa": "IZP-B"},
+  {"id_casa": 13, "nombre_casa": "IZP-C"},
+  {"id_casa": 14, "nombre_casa": "IZP-D"},
+  {"id_casa": 15, "nombre_casa": "MAC-A"},
+  {"id_casa": 16, "nombre_casa": "MIH-A"},
+  {"id_casa": 17, "nombre_casa": "MIL-A"},
+  {"id_casa": 18, "nombre_casa": "TLH-A"},
+  {"id_casa": 19, "nombre_casa": "TLP-A"},
+  {"id_casa": 20, "nombre_casa": "VCA-A"},
+  {"id_casa": 21, "nombre_casa": "XOC-A"}
+]

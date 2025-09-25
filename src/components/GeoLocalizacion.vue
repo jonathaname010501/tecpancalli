@@ -16,7 +16,7 @@ const props = defineProps({
   modo: {
     type: String,
     default: 'geolocalizacion',
-    validator: (value) => ['geolocalizacion', 'visualizacion'].includes(value)
+    validator: (value) => ['geolocalizacion', 'visualizacion', 'pinpoint'].includes(value)
   },
   permitePinpoint: {
     type: Boolean,

@@ -8,7 +8,8 @@ import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 import GeoLocalizacion from "@/components/GeoLocalizacion.vue";
-import casas from "@/assets/data/delegaciones.json";
+import casas from "@/assets/data/codigosFolios.json";
+import jsPDF from 'jspdf';
 
 const folioGenerado = ref('');
 
@@ -22,6 +23,7 @@ const evidenciaRef = ref(null);
 const evidenciaPreview = ref([]);
 const showErrorModal = ref(false);
 const showSuccessModal = ref(false);
+const showPDFModal = ref(false);
 const errorMessage = ref("");
 
 // Geolocalización
@@ -51,7 +53,6 @@ const { handleSubmit, errors, isSubmitting, resetForm, values } = useForm();
 // Verificar autenticación al montar
 onMounted(() => {
   if (!authStore.checkAuth()) {
-    // Redirigir al login o mostrar mensaje
     errorMessage.value = "Debe iniciar sesión para enviar una solicitud";
     showErrorModal.value = true;
     return;
@@ -64,24 +65,48 @@ onMounted(() => {
 });
 
 const onSubmit = handleSubmit(async (values) => {
-  // Validar que el usuario esté cargado
-  if (!userStore.nombre || !userStore.casa) {
-    errorMessage.value = "Error: datos del usuario no disponibles";
-    showErrorModal.value = true;
-    return;
-  }
+  // Validar campos obligatorios del formulario
+  const camposFaltantes = [];
+
+  // Validar campos del solicitante
+  if (!values.primerApellido) camposFaltantes.push("Primer Apellido");
+  if (!values.segundoApellido) camposFaltantes.push("Segundo Apellido");
+  if (!values.nombres) camposFaltantes.push("Nombre(s)");
+  if (!values.telefono) camposFaltantes.push("Teléfono de Contacto");
+  if (!values.calleDomicilio) camposFaltantes.push("Calle del Domicilio");
+  if (!values.numeroExteriorDomicilio) camposFaltantes.push("Número Exterior del Domicilio");
+  if (!values.coloniaDomicilio) camposFaltantes.push("Colonia del Domicilio");
+  if (!values.cpDomicilio) camposFaltantes.push("Código Postal del Domicilio");
+
+  // Validar campos de la solicitud
+  if (!values.afectacion) camposFaltantes.push("Afectación / Problema Reportado");
+  if (!values.descripcion) camposFaltantes.push("Descripción");
+  if (!values.calleSolicitud) camposFaltantes.push("Calle de la Solicitud");
+  if (!values.numeroExteriorSolicitud) camposFaltantes.push("Número Exterior de la Solicitud");
+  if (!values.coloniaSolicitud) camposFaltantes.push("Colonia de la Solicitud");
+  if (!values.cpSolicitud) camposFaltantes.push("Código Postal de la Solicitud");
 
   // Validar ubicaciones
   if (!ubicacionDomicilio.value) {
     errorUbicacionDomicilio.value = "Debe seleccionar la ubicación del domicilio";
-    errorMessage.value = "Falta ubicación del domicilio";
-    showErrorModal.value = true;
-    return;
+    camposFaltantes.push("Ubicación del Domicilio");
   }
 
   if (!ubicacionSolicitud.value) {
     errorUbicacionSolicitud.value = "Debe seleccionar la ubicación de la solicitud";
-    errorMessage.value = "Falta ubicación de la solicitud";
+    camposFaltantes.push("Ubicación de la Solicitud");
+  }
+
+  // Validar que el usuario esté cargado
+  if (!userStore.nombre || !userStore.casa) {
+    camposFaltantes.push("Datos del usuario no disponibles");
+  }
+
+  // Mostrar error si hay campos faltantes
+  if (camposFaltantes.length > 0) {
+    // Creamos una lista HTML
+    const listaCampos = camposFaltantes.map(campo => `<li class="ml-4">${campo}</li>`).join('');
+    errorMessage.value = `<div><p class="text-center">Campos faltantes o inválidos:</p><ul class="list-disc mt-2">${listaCampos}</ul></div>`;
     showErrorModal.value = true;
     return;
   }
@@ -97,16 +122,22 @@ const onSubmit = handleSubmit(async (values) => {
 
     // Buscar la casa en el archivo de delegaciones
     const casaSeleccionada = casas.find(casa => casa.id_casa === userStore.casa);
-    const nombre_casa = casaSeleccionada ? casaSeleccionada.nombre_casa : "DESC";
+    const nombre_casa = casaSeleccionada ? casaSeleccionada.nombre_casa : "CDMX";
 
-    const prefijo_folio = `${userStore.nombre}${nombre_casa}${yyyymmdd}`;
+    const prefijo_folio = `${userStore.nombre}-${nombre_casa}-${yyyymmdd}-`;
 
-    // Crear FormData manualmente (¡como en la bóveda digital!)
+    // Crear FormData manualmente
     const formData = new FormData();
 
-    // Agregar todos los campos de texto
+    // Agregar todos los campos de texto (convertir undefined a null)
     Object.keys(values).forEach(key => {
-      formData.append(key, values[key]);
+      const value = values[key];
+      // Convertir undefined a null, y strings vacíos a null para campos opcionales
+      if (value === undefined || value === '') {
+        formData.append(key, 'null');
+      } else {
+        formData.append(key, value);
+      }
     });
 
     // Agregar coordenadas
@@ -116,7 +147,7 @@ const onSubmit = handleSubmit(async (values) => {
     formData.append('lng_solicitud', ubicacionSolicitud.value.longitud);
     formData.append('prefijo_folio', prefijo_folio);
 
-    // Agregar archivos (¡como en la bóveda digital!)
+    // Agregar archivos
     if (evidenciaPreview.value.length > 0) {
       evidenciaPreview.value.forEach(item => {
         formData.append('evidencia', item.file);
@@ -127,17 +158,91 @@ const onSubmit = handleSubmit(async (values) => {
     const respuesta = await solicitudStore.guardarSolicitud(formData);
 
     if (respuesta.success) {
-      folioGenerado.value = respuesta.folio; // ← Guardar el folio
+      folioGenerado.value = respuesta.folio; // Guardar el folio
+
+      // Mostrar modal de éxito
       showSuccessModal.value = true;
     } else {
       throw new Error(respuesta.message || "Error al guardar la solicitud");
     }
   } catch (error) {
-    errorMessage.value = error.message || "Error al enviar el formulario";
+    // Manejar diferentes tipos de errores
+    if (error.response && error.response.status === 403) {
+      errorMessage.value = "No tiene permiso para realizar esta acción. Por favor, verifique su sesión.";
+    } else if (error.response && error.response.status === 422) {
+      errorMessage.value = "Datos inválidos. Por favor, revise los campos del formulario.";
+    } else {
+      errorMessage.value = error.message || "Error al enviar el formulario";
+    }
     showErrorModal.value = true;
     console.error("Error en onSubmit:", error);
   }
 });
+
+// Función para generar el PDF
+const generarPDF = (formData, folio) => {
+  const doc = new jsPDF();
+
+  // Título del documento
+  doc.setFontSize(18);
+  doc.setTextColor(157, 33, 72); // Color guinda
+  doc.text('Solicitud de Servicio', 105, 20, null, null, 'center');
+
+  // Folio
+  doc.setFontSize(12);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Folio: ${folio}`, 20, 35);
+
+  // Fecha de generación
+  const fecha = new Date().toLocaleDateString();
+  doc.text(`Fecha: ${fecha}`, 20, 45);
+
+  // Separador
+  doc.line(20, 50, 190, 50);
+
+  // Datos de la solicitud (segunda parte)
+  doc.setFontSize(14);
+  doc.setTextColor(157, 33, 72);
+  doc.text('Detalles de la Solicitud', 20, 60);
+
+  // Afectación
+  doc.setFontSize(12);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Afectación: ${formData.afectacion || 'N/A'}`, 20, 70);
+
+  // Descripción
+  doc.text('Descripción:', 20, 80);
+  const descripcionLines = doc.splitTextToSize(formData.descripcion || 'N/A', 170);
+  doc.text(descripcionLines, 20, 85);
+
+  // Fecha y hora (si existen)
+  if (formData.fechaSolicitud) {
+    doc.text(`Fecha: ${formData.fechaSolicitud}`, 20, 95 + (descripcionLines.length * 5));
+  }
+  if (formData.horaSolicitud) {
+    doc.text(`Hora: ${formData.horaSolicitud}`, 20, 100 + (descripcionLines.length * 5));
+  }
+
+  // Dirección de la solicitud
+  doc.setFontSize(14);
+  doc.setTextColor(157, 33, 72);
+  doc.text('Dirección de la Solicitud', 20, 110 + (descripcionLines.length * 5));
+
+  doc.setFontSize(12);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Calle: ${formData.calleSolicitud || 'N/A'}`, 20, 120 + (descripcionLines.length * 5));
+  doc.text(`Número: ${formData.numeroExteriorSolicitud || 'N/A'} ${formData.numeroInteriorSolicitud ? `Int. ${formData.numeroInteriorSolicitud}` : ''}`,
+    20, 125 + (descripcionLines.length * 5));
+  doc.text(`Colonia: ${formData.coloniaSolicitud || 'N/A'}`, 20, 130 + (descripcionLines.length * 5));
+  doc.text(`C.P.: ${formData.cpSolicitud || 'N/A'}`, 20, 135 + (descripcionLines.length * 5));
+
+  // Ubicación de la solicitud
+  doc.text(`Ubicación: ${ubicacionSolicitud.value ? `${ubicacionSolicitud.value.latitud}, ${ubicacionSolicitud.value.longitud}` : 'N/A'}`,
+    20, 140 + (descripcionLines.length * 5));
+
+  // Guardar el PDF
+  doc.save(`solicitud-${folio}.pdf`);
+};
 
 // Manejar archivos
 const handleEvidenciaChange = (event) => {
@@ -186,7 +291,7 @@ const limpiarFormulario = () => {
 
 const cerrarSuccessModal = () => {
   showSuccessModal.value = false;
-  folioGenerado.value = ''; // ← Limpiar el folio
+  folioGenerado.value = '';
   limpiarFormulario();
 };
 
@@ -195,6 +300,24 @@ const cerrarErrorModal = () => {
   errorMessage.value = "";
   errorUbicacionDomicilio.value = null;
   errorUbicacionSolicitud.value = null;
+};
+
+const abrirPDFModal = () => {
+  showSuccessModal.value = false;
+  showPDFModal.value = true;
+};
+
+const cerrarPDFModal = () => {
+  showPDFModal.value = false;
+  folioGenerado.value = '';
+  limpiarFormulario();
+};
+
+const descargarPDF = () => {
+  generarPDF(values, folioGenerado.value);
+  showPDFModal.value = false;
+  folioGenerado.value = '';
+  limpiarFormulario();
 };
 
 // Manejar coords - Domicilio
@@ -213,6 +336,22 @@ const handleCoordsSolicitud = (coords) => {
     longitud: coords.lng
   };
   errorUbicacionSolicitud.value = null;
+};
+
+// Solo permite números en el input de teléfono
+const soloNumeros = (event) => {
+  const char = String.fromCharCode(event.which);
+  if (!/^\d$/.test(char)) {
+    event.preventDefault();
+  }
+};
+
+// Limitar la longitud del teléfono a 10 dígitos
+const limitarLongitud = (event) => {
+  const value = event.target.value.replace(/\D/g, '');
+  if (value.length > 10) {
+    event.target.value = value.slice(0, 10);
+  }
 };
 </script>
 
@@ -276,20 +415,35 @@ const handleCoordsSolicitud = (coords) => {
                 <ErrorMessage name="nombres" class="text-rojo-100 text-sm mt-1 font-contenido" />
               </div>
 
-              <!-- Teléfono -->
+              <!-- Teléfono de Contacto -->
               <div>
                 <label for="telefono" class="block text-base font-medium text-gris-100 mb-2 font-contenido">
                   Teléfono de Contacto *
                 </label>
-                <Field id="telefono" name="telefono" type="tel"
+                <Field id="telefono" name="telefono" type="tel" inputmode="numeric" pattern="[0-9]*"
                   class="w-full px-4 py-3 border border-gris-40 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100 text-base font-contenido bg-blanco"
                   :class="{ 'border-rojo-100': errors.telefono }" :validate="value => {
                     if (!value) return 'Teléfono es requerido';
                     const digits = value.replace(/\D/g, '');
-                    if (digits.length < 10 || digits.length > 15) return 'Teléfono debe tener entre 10 y 15 dígitos';
+                    if (digits.length !== 10) return 'El teléfono debe tener exactamente 10 dígitos';
                     return true;
-                  }" placeholder="Ej: 5512345678" />
+                  }" @keypress="soloNumeros" @input="limitarLongitud" maxlength="10" placeholder="Ej: 5512345678" />
                 <ErrorMessage name="telefono" class="text-rojo-100 text-sm mt-1 font-contenido" />
+              </div>
+              <!-- Correo electrónico (opcional) -->
+              <div>
+                <label for="correo" class="block text-base font-medium text-gris-100 mb-2 font-contenido">
+                  Correo Electrónico
+                </label>
+                <Field id="correo" name="correo" type="email"
+                  class="w-full px-4 py-3 border border-gris-40 rounded-md focus:outline-none focus:ring-2 focus:ring-guinda-100 text-base font-contenido bg-blanco"
+                  :class="{ 'border-rojo-100': errors.correo }" :validate="value => {
+                    if (!value) return true; // Opcional: si está vacío, es válido
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) return 'Formato de correo electrónico inválido';
+                    return true;
+                  }" placeholder="ejemplo@dominio.com" />
+                <ErrorMessage name="correo" class="text-rojo-100 text-sm mt-1 font-contenido" />
               </div>
 
               <!-- Subtítulo Domicilio -->
@@ -577,9 +731,35 @@ const handleCoordsSolicitud = (coords) => {
             </p>
           </div>
 
-          <Boton @click="cerrarSuccessModal" variante="primario" tamano="grande" class="w-full">
-            Aceptar
-          </Boton>
+          <div class="space-y-3">
+            <Boton @click="abrirPDFModal" variante="secundario" tamano="grande" class="w-full">
+              Generar PDF
+            </Boton>
+            <Boton @click="cerrarSuccessModal" variante="primario" tamano="grande" class="w-full">
+              Cerrar
+            </Boton>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de generación de PDF -->
+    <div v-if="showPDFModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div class="bg-blanco rounded-lg shadow-lg p-6 w-full max-w-sm">
+        <div class="text-center">
+          <div class="text-4xl mb-4">📄</div>
+          <h3 class="text-xl font-semibold mb-2 font-titulo text-guinda-100">Generar PDF</h3>
+          <p class="text-gris-80 mb-6 font-contenido">
+            ¿Deseas generar y descargar el PDF con los detalles de tu solicitud?
+          </p>
+          <div class="space-y-3">
+            <Boton @click="descargarPDF" variante="primario" tamano="grande" class="w-full">
+              Sí, descargar PDF
+            </Boton>
+            <Boton @click="cerrarPDFModal" variante="terciario" tamano="grande" class="w-full">
+              Cancelar
+            </Boton>
+          </div>
         </div>
       </div>
     </div>
@@ -590,7 +770,7 @@ const handleCoordsSolicitud = (coords) => {
         <div class="text-center">
           <div class="text-4xl mb-4">❌</div>
           <h3 class="text-xl font-semibold mb-2 font-titulo text-rojo-100">Error</h3>
-          <p class="text-gris-80 mb-6 font-contenido">{{ errorMessage }}</p>
+          <div class="text-gris-80 mb-6 font-contenido text-left" v-html="errorMessage"></div>
           <Boton @click="cerrarErrorModal" variante="terciario" tamano="grande" class="w-full">
             Aceptar
           </Boton>
@@ -610,7 +790,7 @@ form {
   border: 1px solid var(--color-gris-40);
 }
 
-/* Secciones - lo que te gustó */
+/* Secciones */
 section {
   background: var(--color-blanco);
   padding: var(--espacio-6);
@@ -658,7 +838,7 @@ textarea.error {
 
 /* Select con flecha personalizada */
 select {
-  background-image: url("image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239d2148' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239d2148' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
   background-position: right 1rem center;
   background-repeat: no-repeat;
   background-size: 1em;
@@ -691,5 +871,9 @@ select {
   .grid-cols-2 {
     grid-template-columns: 1fr;
   }
+}
+
+.text-left ul {
+  padding-left: 1rem;
 }
 </style>
