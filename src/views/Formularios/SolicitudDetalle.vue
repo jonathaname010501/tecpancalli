@@ -50,7 +50,7 @@ const descargarEvidencia = async (rutaRelativa) => {
 
     // Construir URL correcta
     const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-    const urlCompleta = `${baseUrl}/api/solicitud/evidencia/${folio}/${encodeURIComponent(nombreArchivo)}`;
+    const urlCompleta = `${baseUrl}/${folio}/${encodeURIComponent(nombreArchivo)}`;
     
     // Obtener token
     const token = localStorage.getItem('token');
