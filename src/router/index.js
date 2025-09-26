@@ -124,6 +124,17 @@ const routes = [
     component: () => import("@/views/Formularios/General.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: '/solicitudes',
+    name: 'Lista',
+    component: () => import('@/views/Formularios/Lista.vue')
+  },
+  {
+    path: '/solicitudes/:folio',
+    name: 'SolicitudDetalle',
+    component: () => import('@/views/Formularios/SolicitudDetalle.vue'),
+    props: true
+  },
   // Ruta para manejar 404
   {
     path: "/:pathMatch(.*)*",

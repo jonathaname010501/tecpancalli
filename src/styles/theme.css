@@ -2,107 +2,149 @@
 
 @theme {
   /* TIPOGRAFIA */
-  
+
   --font-titulo: "Cabin", sans-serif;
   --font-contenido: "Roboto", sans-serif;
-  
+
   /* Titulos */
-  --titulo-1-size: 2.5rem;      /* 40px */
+  --titulo-1-size: 2.5rem;
+  /* 40px */
   --titulo-1-leading: 1.2;
-  --titulo-2-size: 2rem;        /* 32px */
+  --titulo-2-size: 2rem;
+  /* 32px */
   --titulo-2-leading: 1.25;
-  --titulo-3-size: 1.5rem;      /* 24px */
+  --titulo-3-size: 1.5rem;
+  /* 24px */
   --titulo-3-leading: 1.33;
-  
+
   /* Subtitulos */
-  --subtitulo-1-size: 1.25rem;  /* 20px */
+  --subtitulo-1-size: 1.25rem;
+  /* 20px */
   --subtitulo-1-leading: 1.4;
-  --subtitulo-2-size: 1.125rem; /* 18px */
+  --subtitulo-2-size: 1.125rem;
+  /* 18px */
   --subtitulo-2-leading: 1.45;
-  --subtitulo-3-size: 1rem;     /* 16px */
+  --subtitulo-3-size: 1rem;
+  /* 16px */
   --subtitulo-3-leading: 1.5;
-  --subtitulo-4-size: 0.875rem; /* 14px */
+  --subtitulo-4-size: 0.875rem;
+  /* 14px */
   --subtitulo-4-leading: 1.43;
-  --subtitulo-5-size: 0.75rem;  /* 12px */
+  --subtitulo-5-size: 0.75rem;
+  /* 12px */
   --subtitulo-5-leading: 1.33;
-  
+
   /* Cuerpo de texto */
-  --cuerpo-1-size: 1.125rem;    /* 18px */
+  --cuerpo-1-size: 1.125rem;
+  /* 18px */
   --cuerpo-1-leading: 1.55;
-  --cuerpo-2-size: 1rem;        /* 16px */
+  --cuerpo-2-size: 1rem;
+  /* 16px */
   --cuerpo-2-leading: 1.5;
-  --cuerpo-3-size: 0.875rem;    /* 14px */
+  --cuerpo-3-size: 0.875rem;
+  /* 14px */
   --cuerpo-3-leading: 1.43;
-  --cuerpo-4-size: 0.75rem;     /* 12px */
+  --cuerpo-4-size: 0.75rem;
+  /* 12px */
   --cuerpo-4-leading: 1.33;
-  
+
   /* COLORES - Manual de Identidad Grafica CDMX 2024-2030 */
-  
+
   /* Colores institucionales principales */
   --color-guinda-100: #9d2148;
   --color-dorado-100: #b28e5c;
   --color-marfil: #fffae9;
-  
+
   /* Tonos claros */
-  --color-guinda-50: #d6a0b4;   /* Version clara de guinda */
-  --color-dorado-50: #d9c7a3;   /* Version clara de dorado */
-  
+  --color-guinda-50: #d6a0b4;
+  /* Version clara de guinda */
+  --color-dorado-50: #d9c7a3;
+  /* Version clara de dorado */
+
   /* Escala de grises */
-  --color-gris-100: #55585a;    /* Texto principal */
-  --color-gris-80: #81878b;     /* Texto secundario */
-  --color-gris-60: #b0b0b0;     /* Texto de bajo contraste */
-  --color-gris-40: #d1d1d1;     /* Elementos inactivos */
-  --color-gris-20: #f4f0fe;     /* Fondos popups */
-  --color-gris-10: #f9f9f9;     /* Fondos cards */
-  
+  --color-gris-100: #55585a;
+  /* Texto principal */
+  --color-gris-80: #81878b;
+  /* Texto secundario */
+  --color-gris-60: #b0b0b0;
+  /* Texto de bajo contraste */
+  --color-gris-40: #d1d1d1;
+  /* Elementos inactivos */
+  --color-gris-20: #f4f0fe;
+  /* Fondos popups */
+  --color-gris-10: #f9f9f9;
+  /* Fondos cards */
+
   /* Blanco */
   --color-blanco: #fff;
-  
+
   /* Colores de estado */
-  --color-rojo-100: #e5074c;    /* Estado critico activo */
-  --color-rojo-50: #f8b3c9;     /* Estado critico inactivo */
-  --color-verde-100: #027a35;   /* Estado correcto activo */
-  --color-verde-50: #b8e6cb;    /* Estado correcto inactivo */
-  --color-amarillo-100: #fdc60a; /* Estado alerta activo */
-  --color-amarillo-50: #fffde7;  /* Estado alerta inactivo */
+  --color-rojo-100: #e5074c;
+  /* Estado critico activo */
+  --color-rojo-50: #f8b3c9;
+  /* Estado critico inactivo */
+  --color-verde-100: #027a35;
+  /* Estado correcto activo */
+  --color-verde-50: #b8e6cb;
+  /* Estado correcto inactivo */
+  --color-amarillo-100: #fdc60a;
+  /* Estado alerta activo */
+  --color-amarillo-50: #fffde7;
+  /* Estado alerta inactivo */
   --color-rojo-semaforo: #ff2525;
-  
+  /* Rojo brillante para pendiente */
+  --color-amarillo-100: #fdc60a;
+  /* Amarillo para en proceso */
+  --color-verde-100: #027a35;
+  /* Verde para resuelto */
+
   /* Otros colores */
   --color-azul-100: #73cae6;
 
   /* ESPACIADO (8pt grid) */
-  
-  --espacio-1: 0.25rem;   /* 4px */
-  --espacio-2: 0.5rem;    /* 8px */
-  --espacio-3: 0.75rem;   /* 12px */
-  --espacio-4: 1rem;      /* 16px */
-  --espacio-5: 1.25rem;   /* 20px */
-  --espacio-6: 1.5rem;    /* 24px */
-  --espacio-8: 2rem;      /* 32px */
-  --espacio-12: 3rem;     /* 48px */
-  
+
+  --espacio-1: 0.25rem;
+  /* 4px */
+  --espacio-2: 0.5rem;
+  /* 8px */
+  --espacio-3: 0.75rem;
+  /* 12px */
+  --espacio-4: 1rem;
+  /* 16px */
+  --espacio-5: 1.25rem;
+  /* 20px */
+  --espacio-6: 1.5rem;
+  /* 24px */
+  --espacio-8: 2rem;
+  /* 32px */
+  --espacio-12: 3rem;
+  /* 48px */
+
   /* BORDES */
-  
+
   --stroke-1: 1px;
-  
+
   /* SOMBRAS */
-  
+
   --sombra-x: 0;
   --sombra-y: 4px;
   --sombra-blur: 8px;
   --sombra-color: rgb(0 0 0 / 0.1);
   --sombra: var(--sombra-x) var(--sombra-y) var(--sombra-blur) var(--sombra-color);
-  
+
   /* ESQUINAS REDONDEADAS */
-  
+
   --border-radius-none: 0px;
-  --border-radius-sm: 0.25rem;   /* 4px */
-  --border-radius-md: 0.5rem;    /* 8px */
-  --border-radius-lg: 1rem;      /* 16px */
+  --border-radius-sm: 0.25rem;
+  /* 4px */
+  --border-radius-md: 0.5rem;
+  /* 8px */
+  --border-radius-lg: 1rem;
+  /* 16px */
   --border-radius-full: 9999px;
-  
+
   /* COLORES SEMANTICOS */
-  
+
   --color-primary: var(--color-guinda-100);
   --color-secondary: var(--color-dorado-100);
   --color-background: var(--color-marfil);

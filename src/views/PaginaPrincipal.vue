@@ -128,6 +128,8 @@ const puedeVerSembrado = computed(() => userStore.vist?.includes(6));
         <div class="grid grid-cols-1 gap-6">
           <ProgramaCard to="/formularios/general" titulo="Solicitudes"
             descripcion="Casa de Gobierno" colorFondo="bg-guinda-100" />
+            <ProgramaCard to="/solicitudes" titulo="Listado de Solicitudes"
+            descripcion="Revisa las solicitudes generadas" colorFondo="bg-dorado-100" />
         </div>
       </section>
 
