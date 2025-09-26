@@ -5,12 +5,10 @@ import api from "@/services/api/axios";
 import { useAuthStore } from "@/stores/auth";
 
 export const useSolicitudStore = defineStore("solicitud", () => {
-  // Estados existentes (para guardar)
   const loading = ref(false);
   const error = ref(null);
   const success = ref(false);
   
-  // ✅ Nuevos estados para lista y detalle
   const listaSolicitudes = ref([]);
   const detalleSolicitud = ref(null);
   const loadingLista = ref(false);
@@ -20,7 +18,6 @@ export const useSolicitudStore = defineStore("solicitud", () => {
 
   const authStore = useAuthStore();
 
-  // Método existente: guardar solicitud
   const guardarSolicitud = async (formData) => {
     try {
       loading.value = true;
@@ -48,7 +45,6 @@ export const useSolicitudStore = defineStore("solicitud", () => {
     }
   };
 
-  // ✅ Nuevo método: cargar lista de solicitudes
   const cargarListaSolicitudes = async () => {
     try {
       loadingLista.value = true;
@@ -65,7 +61,22 @@ export const useSolicitudStore = defineStore("solicitud", () => {
     }
   };
 
-  // ✅ Nuevo método: cargar detalle de solicitud
+  const cargarTodas = async () => {
+    try {
+      loadingLista.value = true;
+      errorLista.value = null;
+      
+      const response = await api.get("/solicitud/listacompleta");
+      listaSolicitudes.value = response.data.data || [];
+    } catch (err) {
+      errorLista.value = err.message || "Error al cargar todas las solicitudes";
+      console.error("Error en cargarTodas:", err);
+      throw err;
+    } finally {
+      loadingLista.value = false;
+    }
+  };
+
   const cargarDetalleSolicitud = async (folio) => {
     try {
       loadingDetalle.value = true;
@@ -89,7 +100,6 @@ export const useSolicitudStore = defineStore("solicitud", () => {
     success.value = false;
   };
 
-  // ✅ Nuevo método: limpiar estados de lista/detalle
   const limpiarEstadosConsulta = () => {
     listaSolicitudes.value = [];
     detalleSolicitud.value = null;
@@ -103,7 +113,6 @@ export const useSolicitudStore = defineStore("solicitud", () => {
     error,
     success,
     
-    // ✅ Nuevos estados (lista/detalle)
     listaSolicitudes,
     detalleSolicitud,
     loadingLista,
@@ -116,6 +125,7 @@ export const useSolicitudStore = defineStore("solicitud", () => {
     
     // ✅ Nuevos métodos
     cargarListaSolicitudes,
+    cargarTodas,
     cargarDetalleSolicitud,
     
     // Métodos de utilidad

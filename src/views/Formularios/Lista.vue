@@ -1,17 +1,24 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useUserStore } from "@/stores/persona";
 import { useSolicitudStore } from "@/stores/solicitud";
 import Header from "@/components/Header.vue";
 import Footer from "@/components/Footer.vue";
 import Boton from "@/components/Boton.vue";
 
 const store = useSolicitudStore();
+const userStore = useUserStore();
 const router = useRouter();
 
 onMounted(async () => {
-    // ✅ Método actualizado
-    await store.cargarListaSolicitudes();
+    await userStore.fetchUserData();
+    if (userStore.nombre === 'SAPCID') {
+        await store.cargarTodas();
+    }
+    else {
+        await store.cargarListaSolicitudes();
+    }
 });
 
 const verDetalle = (folio) => {
@@ -26,7 +33,7 @@ const verDetalle = (folio) => {
         <main class="flex-grow container mx-auto px-4 py-8">
             <div class="overflow-x-auto">
                 <h1 class="titulo-1 text-guinda-100 text-center mb-8">
-                Listado de Solicitudes
+                    Listado de Solicitudes
                 </h1>
                 <table class="min-w-full bg-white border border-gris-40 rounded-lg overflow-hidden">
                     <thead class="bg-gris-10">
